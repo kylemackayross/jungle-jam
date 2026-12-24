@@ -5,6 +5,7 @@
   var params = new URLSearchParams(location.search);
   // per-game bits the phone remembers
   var taps = { id: null, n: 0, sent: 0 }, mem = { r: 0, i: 0 }, countPick = {}, fizzArm = 0, lastHolder = null, snapSent = {};
+  var shellPick = {}, blow = { id: null, n: 0, sent: 0 }, glowSent = {}, fruitSent = {};
 
   function myId() {
     var id = JJ.store.get('jj-id'); if (!id) { id = 'p' + JJ.rnd(); JJ.store.set('jj-id', id); }
@@ -43,6 +44,10 @@
     if (g && g.kind === 'snap' && g.st === 'go' && (!pg || pg.st !== 'go')) JJ.vibrate(40);
     if (g && g.kind === 'mem' && g.st === 'input' && mem.r !== g.r) { mem.r = g.r; mem.i = 0; }
     if (g && g.kind === 'race' && taps.id !== g.id) { taps = { id: g.id, n: 0, sent: 0 }; }
+    if (g && g.kind === 'bubble' && blow.id !== g.id) { blow = { id: g.id, n: 0, sent: 0 }; }
+    if (g && g.kind === 'bubble' && g.popped.indexOf(me) >= 0 && (!pg || !pg.popped || pg.popped.indexOf(me) < 0)) JJ.vibrate(300);
+    if (g && g.kind === 'fruit' && g.st === 'up' && (!pg || pg.id !== g.id || pg.st !== 'up')) JJ.vibrate(30);
+    if (g && g.kind === 'shell' && g.st === 'ask' && (!pg || pg.st !== 'ask')) JJ.vibrate(40);
     if (S.phase === 'results' && (!prev || prev.phase !== 'results')) JJ.vibrate(S.place && S.place[0] && S.place[0].indexOf(me) >= 0 ? [40, 30, 40, 30, 80] : 20);
     render();
   }
@@ -75,7 +80,7 @@
     else switch (S.phase) {
       case 'lobby':
         h = msg('You’re in!', isCap ? 'You’re the captain. Start the party once everyone has joined.' : 'Look at the TV. The captain will start the party soon.', '<div class="bigfrog">' + JJ.frogSvg(JJ.PCOL[P.ci % 8]) + '</div><p class="huge" style="color:' + JJ.PCOL[P.ci % 8] + '">' + esc(P.n) + '</p>');
-        if (isCap) cap = '<button class="btn y" type="button" data-a="start">Start the party</button><button class="btn ghost" type="button" data-a="len">' + (S.len === 'quick' ? 'Quick party (3 games)' : 'Full party (5 games)') + '</button>';
+        if (isCap) cap = '<button class="btn y" type="button" data-a="start">Start the party</button><button class="btn ghost" type="button" data-a="len">' + JJ.lenInfo(S.len).pad + '</button>';
         break;
       case 'intro': h = msg('Get ready!', 'The party is starting. Eyes on the TV!'); break;
       case 'title': {
@@ -138,6 +143,34 @@
       if (g.holder === me && g.st === 'go') return pad({ big: true, bigCls: 'hot', bigLabel: 'THROW!', note: 'It’s on you! Throw it on, quick!' });
       return pad({ big: false, bigCls: 'wait', bigLabel: '🍍', note: g.st === 'go' ? en(g.holder) + ' has the pineapple…' : 'Here comes the pineapple…' });
     }
+    if (g.kind === 'shell') {
+      if (g.st === 'show' || g.st === 'shuffle') return pad({ big: false, bigCls: 'wait', bigLabel: '👀', note: g.st === 'show' ? 'Spot the ladybird on the TV!' : 'Follow her shell on the TV!' });
+      var sp = shellPick[g.id];
+      if (g.st === 'ask') return pad({ big: false, bigCls: 'wait', bigLabel: '?', note: sp == null ? 'Which shell is she under? Tap its colour.' : 'Locked in! Look at the TV.', keysOn: sp == null, pick: sp });
+      var got = sp === g.right;
+      return pad({ big: false, bigCls: got ? 'go' : 'dizzy', bigLabel: got ? 'Yes!' : sp == null ? 'Too slow' : 'No', note: 'She was under ' + JJ.KNAME[g.right].toLowerCase() + '.', pick: g.right });
+    }
+    if (g.kind === 'bubble') {
+      var popped = g.popped.indexOf(me) >= 0, mine = blow.id === g.id ? blow.n : 0;
+      if (popped) return pad({ big: false, bigCls: 'dizzy', bigLabel: 'POP!', note: 'Your bubble burst at size ' + (g.size[me] || 0) + '. Soapy frog!' });
+      if (g.st === 'ready') return pad({ big: false, bigCls: 'wait', bigLabel: 'Ready', note: 'Get ready to blow…' });
+      if (g.st === 'go') return pad({ big: true, bigCls: 'go blow', bigLabel: 'BLOW!', note: 'Size <b id="blown">' + mine + '</b>. Stop before it pops!' });
+      return pad({ big: false, bigCls: g.size[me] ? 'go' : 'wait', bigLabel: String(g.size[me] || 0), note: g.size[me] ? 'You banked a size ' + g.size[me] + ' bubble!' : 'No bubble this time.' });
+    }
+    if (g.kind === 'glow') {
+      var sent = glowSent[g.id];
+      if (g.st === 'ready') return pad({ big: false, bigCls: 'wait', bigLabel: g.target + 's', note: 'Tap when you think ' + g.target + ' seconds have passed.' });
+      if (g.st === 'count' || g.st === 'dark') return pad({ big: !sent, bigCls: sent ? 'wait' : 'go', bigLabel: sent ? 'Tapped!' : 'TAP', note: sent ? 'Locked in. Wait for the others…' : 'Count to ' + g.target + ' in your head, then tap!' });
+      var my = g.res && g.res[me];
+      return pad({ big: false, bigCls: my != null && g.order[0] === me ? 'go' : 'wait', bigLabel: my != null ? (my / 1000).toFixed(1) + 's' : '—', note: my != null ? 'You were ' + Math.abs(my / 1000 - g.target).toFixed(1) + 's off the target of ' + g.target + 's.' : 'You didn’t tap in time!' });
+    }
+    if (g.kind === 'fruit') {
+      var fk = JJ.FRUIT.map(function (t) { return { t: t }; }), score = ' · You have ' + (g.pts[me] || 0);
+      if (g.st === 'done') return pad({ big: false, bigCls: g.winner === me ? 'go' : 'wait', bigLabel: g.winner === me ? 'Yum!' : '🍇', note: (g.winner === me ? 'You grabbed it!' : g.winner ? en(g.winner) + ' grabbed it' : g.c < 0 ? 'The puffer swam away' : 'Nobody got it') + score, keys: fk });
+      if (g.stung.indexOf(me) >= 0) return pad({ big: false, bigCls: 'dizzy', bigLabel: 'Ouch!', note: 'Puffer fish! You lose a fruit.' + score, keys: fk });
+      if (g.out.indexOf(me) >= 0) return pad({ big: false, bigCls: 'dizzy', bigLabel: 'Oops', note: (g.st === 'wait' ? 'Too early! Wait for the fruit.' : 'Wrong colour!') + score, keys: fk });
+      return pad({ big: false, bigCls: 'wait', bigLabel: g.st === 'up' ? '!' : '…', note: (g.st === 'wait' ? 'Watch the water on the TV…' : 'GRAB IT! Tap its colour!') + score, keys: fk, keysOn: !fruitSent[g.id] });
+    }
     return msg('Eyes on the TV', '');
   }
 
@@ -149,6 +182,7 @@
       var tn = document.getElementById('tapn'); if (tn) tn.textContent = taps.n;
       var tb = document.getElementById('tapbar'); if (tb) tb.style.width = Math.min(100, taps.n / 60 * 100) + '%';
     }
+    if (g.kind === 'bubble' && g.st === 'go' && blow.id === g.id && blow.n !== blow.sent && g.popped.indexOf(me) < 0) { blow.sent = blow.n; send({ k: 'blow', id: g.id, n: blow.n }); }
   }
 
   // taps need to be quick, so the big button answers on pointerdown
@@ -165,6 +199,21 @@
       snapSent[g.fly] = true; send({ k: 'snap', f: g.fly }); JJ.vibrate(50); render();
     } else if (g.kind === 'fizz' && g.st === 'go' && g.holder === me && Date.now() > fizzArm) {
       send({ k: 'pass', r: g.r }); fizzArm = Date.now() + 800; JJ.vibrate(60); b.disabled = true;
+    } else if (g.kind === 'bubble' && g.st === 'go' && blow.id === g.id && g.popped.indexOf(me) < 0) {
+      blow.n++; JJ.vibrate(8);
+      var bn = document.getElementById('blown'); if (bn) bn.textContent = blow.n;
+      b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+    } else if (g.kind === 'glow' && (g.st === 'count' || g.st === 'dark') && !glowSent[g.id]) {
+      glowSent[g.id] = true; send({ k: 'tap', id: g.id }); JJ.vibrate(40); render();
+    }
+  });
+  // Fruit Frenzy is a reaction game, so its keys answer on pointerdown too
+  $('pad').addEventListener('pointerdown', function (e) {
+    var k = e.target.closest('[data-a="key"]'); if (!k || k.disabled || !S || !S.g) return;
+    var g = S.g;
+    if (g.kind === 'fruit' && (g.st === 'wait' || g.st === 'up') && !fruitSent[g.id]) {
+      e.preventDefault(); fruitSent[g.id] = true; send({ k: 'grab', id: g.id, c: +k.dataset.c }); JJ.vibrate(30);
+      k.classList.remove('flash'); void k.offsetWidth; k.classList.add('flash'); lastHtml = ''; render();
     }
   });
   $('pad').addEventListener('click', function (e) {
@@ -178,6 +227,8 @@
         lastHtml = ''; render();
       } else if (g.kind === 'count' && g.st === 'ask' && countPick[g.id] == null) {
         countPick[g.id] = c; send({ k: 'ans', q: g.id, c: c }); JJ.vibrate(30); render();
+      } else if (g.kind === 'shell' && g.st === 'ask' && shellPick[g.id] == null) {
+        shellPick[g.id] = c; send({ k: 'shell', q: g.id, c: c }); JJ.vibrate(30); render();
       }
     } else if (a === 'start' || a === 'len' || a === 'skip' || a === 'again') { send({ k: a }); JJ.vibrate(20); }
   });

@@ -35,14 +35,15 @@
       });
     })();
     // Button presses (not retained) go out at once, in order, as QoS 0. Retained state (the TV's
-    // show, a player's name) is QoS 1 with one message in flight per topic; while one is in flight,
-    // newer state replaces whatever is waiting, so phones are never more than one hop behind.
+    // show, a player's name) is QoS 0 too: the public broker can take seconds to confirm a retained
+    // QoS 1 message, and waiting for that made phones lag. One message is written per topic at a time;
+    // while one is being written, newer state replaces whatever is waiting, so nothing piles up.
     var waiting = {}, flying = {};
     function pump(path) {
       if (flying[path] || !waiting[path]) return;
       var job = waiting[path]; delete waiting[path]; flying[path] = true;
       var done = false, finish = function () { if (done) return; done = true; flying[path] = false; job.res.forEach(function (f) { f(); }); pump(path); };
-      client.publish(k.base + '/' + path, job.payload, { qos: 1, retain: true }, finish);
+      client.publish(k.base + '/' + path, job.payload, { qos: 0, retain: true }, finish);
       setTimeout(finish, 4000); // no receipt (connection trouble): don't let it block newer state
     }
     function pub(path, obj, retain) {

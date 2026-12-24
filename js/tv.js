@@ -20,8 +20,29 @@
       race: 'Paddle Dash! Tap your big button as fast as you can to paddle across the lagoon. Warm up those thumbs!',
       mem: 'Flower Power! Watch the flowers light up, then copy the pattern on your flower keys. One slip and it is splash time!',
       count: 'Critter Count! Count the bugs marching over the log, then pick the right number. No blinking!',
-      fizz: 'Fizz Pop! This pineapple is about to blow its top. If it lands on you, tap your big button to throw it on!'
+      fizz: 'Fizz Pop! This pineapple is about to blow its top. If it lands on you, tap your big button to throw it on!',
+      shell: 'Shell Shuffle! Our ladybird hides under a coconut shell. Keep your eyes on her shell while I mix them up, then tap the colour it lands on!',
+      bubble: 'Bubble Trouble! Tap your big button to blow your bubble bigger and bigger. Blow too much and POP! Only bubbles that survive score.',
+      glow: 'Glow Clock! The firefly flashes for three seconds, then the lights go out. Keep counting in your head, and tap on the magic number!',
+      fruit: 'Fruit Frenzy! When a fruit pops up, tap the key of the same colour. Fastest frog gets the fruit. But never, ever touch the puffer fish!'
     },
+    shellShow: ['Round {r}. Here is our ladybird. Watch her shell!', 'Round {r}. She is hiding under this one. Eyes on it!', 'Round {r}. Say hello to the ladybird, then keep your eye on her shell!'],
+    shellMix: ['Shuffle shuffle!', 'Round and round she goes!', 'Mix it up!', 'Faster, faster!'],
+    shellAsk: ['Where is the ladybird? Tap the colour!', 'Which shell? Pick a colour!'],
+    shellRight: ['She was under {col}! Well spotted, {names}!', 'Yes, {col}! Eagle eyes on {names}!'],
+    shellNone: ['She was under {col}! Nobody found her. Sneaky ladybird!', 'It was {col}! That shuffle fooled everyone.'],
+    bubbleStart: ['Round {r}. Bubbles at the ready. Blow!', 'Round {r}. Big breath in, and blow!', 'Round {r}. Gently does it. Blow!'],
+    bubbleBig: ['Biggest bubble: {n}, size {s}!', '{n} blew the biggest bubble, a whopping size {s}!'],
+    bubbleTie: ['{names} tie for the biggest bubble, size {s}!'],
+    bubbleAllPop: ['Pop pop pop! Every bubble burst!', 'Not one bubble survived! Soapy frogs everywhere.'],
+    glowStart: ['Round {r}. Tap your big button when you think {s} seconds have passed. Here we go!', 'Round {r}. Count to {s}! Ready, steady, go!'],
+    glowWin: ['{n} was closest, just {d} seconds off!', 'Lovely timing from {n}, only {d} seconds off!'],
+    glowSpot: ['{n} nailed it! Bang on {s} seconds!', 'Unbelievable! {n} hit {s} seconds almost exactly!'],
+    glowNone: ['Nobody tapped! Was everybody asleep?'],
+    fruitGot: ['{n} grabs it!', 'Yum! Nice one, {n}.', 'Slurp! That is {n}\'s.', 'Got it, {n}!'],
+    fruitMiss: ['Too slow! It got away.', 'Splash! Back into the water.'],
+    fruitStung: ['Ouch! {names} touched the puffer!', 'Prickly! {names} got spiked!'],
+    fruitSafe: ['Good! Nobody touched the puffer.', 'Phew, hands off the puffer. Well done!'],
     snapWin: ['{n} snaps it up! Delicious.', 'Slurp! {n} got that one.', 'What a tongue on {n}!', '{n}! Lightning lips!', 'Gulp! Nice catch, {n}.'],
     snapNone: ['The fly got away! Too slow, froggies.', 'Nobody? That fly is laughing at you.'],
     raceWin: ['{n} crosses the line first! What a paddler!', 'And {n} takes it by a lily pad!', '{n} wins the dash! Those thumbs are on fire!'],
@@ -79,6 +100,11 @@
     fizz: function () { noise(0.3, 0.05, 6000, 2); },
     pop: function () { noise(0.5, 0.7, 900, .5); tone(90, 0.5, 'sine', 0.5, 0, 40); [1200, 1500, 1800].forEach(function (f, i) { tone(f, 0.08, 'square', 0.05, 0.1 + i * 0.05); }); },
     whoosh: function () { tone(300, 0.5, 'sawtooth', 0.06, 0, 1200); },
+    swish: function () { noise(0.22, 0.09, 1800, 1.2); tone(500, 0.18, 'sine', 0.04, 0, 900); },
+    blow: function (n) { tone(240 + Math.min(40, n) * 22, 0.09, 'sine', 0.06); },
+    bub: function () { noise(0.14, 0.45, 2600, 1); tone(1100, 0.08, 'sine', 0.2, 0, 300); },
+    plop: function () { tone(220, 0.18, 'sine', 0.3, 0, 660); noise(0.25, 0.25, 900, .8); },
+    blip: function (k) { tone(880 + k * 220, 0.14, 'triangle', 0.22); },
     fanfare: function () { [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { tone(f, i === 5 ? 0.7 : 0.16, 'triangle', 0.22, i * 0.13); }); },
     star: function () { [1319, 1568, 2093].forEach(function (f, i) { tone(f, 0.18, 'triangle', 0.14, i * 0.06); }); },
     chirp: function () { var b = 2200 + Math.random() * 1600, n = 2 + Math.floor(Math.random() * 3); for (var i = 0; i < n; i++) tone(b, 0.09, 'sine', 0.025, i * 0.13, b * (1.2 + Math.random() * .4)); },
@@ -204,7 +230,7 @@
     var g = S.g;
     switch (o.k) {
       case 'start': if (id === S.captain && S.phase === 'lobby') startShow(); break;
-      case 'len': if (id === S.captain && S.phase === 'lobby') { S.len = S.len === 'quick' ? 'full' : 'quick'; pub(); } break;
+      case 'len': if (id === S.captain && S.phase === 'lobby') { S.len = JJ.nextLen(S.len); pub(); } break;
       case 'skip': if (id === S.captain && running && S.phase !== 'play') skipNow = true; break;
       case 'again': if (id === S.captain && S.phase === 'final') toLobby(); break;
       case 'snap':
@@ -239,6 +265,33 @@
           var pool = others.length > 1 ? others.filter(function (x) { return x !== G.prev; }) : others, to = pick(pool);
           G.prev = id; g.holder = to; g.passes++; G.lastPass = Date.now(); sfx.toss(); ev('pass', { from: id, to: to }); pub();
         } break;
+      case 'shell':
+        if (playing('shell') && g.st === 'ask' && o.q === g.id && G.ids.indexOf(id) >= 0 && !G.ans[id] && o.c >= 0 && o.c < 4) {
+          G.ans[id] = { c: o.c | 0, t: Date.now() }; g.answered.push(id); sfx.lock(); ev('hop', id); pub();
+        } break;
+      case 'blow':
+        if (playing('bubble') && g.st === 'go' && o.id === g.id && G.ids.indexOf(id) >= 0 && g.popped.indexOf(id) < 0) {
+          var capB = Math.floor((Date.now() - G.goAt) / 1000 * 12) + 3, nb = Math.min(o.n | 0, capB);
+          if (nb > (G.n[id] || 0)) {
+            G.n[id] = nb;
+            if (nb >= G.lim[id]) { g.size[id] = G.lim[id]; g.popped.push(id); sfx.bub(); ev('bubblePop', id); pub(); }
+            else { g.size[id] = nb; sfx.blow(nb); pub(120); }
+          }
+        } break;
+      case 'tap':
+        // Glow Clock: taps stay secret (no sound, nothing on screen) until the reveal
+        if (playing('glow') && (g.st === 'count' || g.st === 'dark') && o.id === g.id && G.ids.indexOf(id) >= 0 && G.tap[id] == null) G.tap[id] = Date.now() - G.t0;
+        break;
+      case 'grab':
+        if (playing('fruit') && o.id === g.id && G.ids.indexOf(id) >= 0 && !G.lock[id]) {
+          var fc = o.c | 0;
+          if (g.st === 'wait') { G.lock[id] = 1; g.out.push(id); sfx.boing(); ev('dizzy', id); pub(); }
+          else if (g.st === 'up') {
+            if (g.c < 0) { G.lock[id] = 1; g.stung.push(id); g.pts[id] = (g.pts[id] || 0) - 1; sfx.wrong(); ev('sting', id); pub(); }
+            else if (fc === g.c) { if (!g.winner) { g.winner = id; g.pts[id] = (g.pts[id] || 0) + 1; pub(); } }
+            else { G.lock[id] = 1; g.out.push(id); sfx.wrong(); ev('dizzy', id); pub(); }
+          }
+        } break;
     }
   }
   function checkAway() {
@@ -263,8 +316,8 @@
 
   /* ---------- the show ---------- */
   function makePlan() {
-    var keys = JJ.shuffle(['snap', 'race', 'mem', 'count'].concat(active().length >= 2 ? ['fizz'] : []));
-    return S.len === 'quick' ? keys.slice(0, 3) : keys;
+    var keys = JJ.shuffle(JJ.ALL.filter(function (k) { return k !== 'fizz' || active().length >= 2; }));
+    return keys.slice(0, JJ.lenInfo(S.len).n);
   }
   async function startShow() {
     if (running) return;
@@ -424,6 +477,111 @@
         await chk(sleep(1200));
       }
       return rankGroups(G.ids, function (id) { return [pts[id] || 0]; });
+    },
+    // Shell Shuffle: follow the shell with the ladybird under it
+    shell: async function () {
+      var pts = {}, ROUNDS = 3;
+      for (var q = 1; q <= ROUNDS; q++) {
+        var bug = Math.floor(Math.random() * 4), at = [0, 1, 2, 3]; // at[shell] = the slot it sits on
+        S.g = { kind: 'shell', q: q, of: ROUNDS, st: 'show', id: JJ.rnd(), answered: [] }; pub();
+        ev('shellShow', { bug: bug });
+        await chk(say(fill(pick(L.shellShow), { r: q })));
+        await chk(sleep(900));
+        S.g.st = 'shuffle'; pub(); say(pick(L.shellMix));
+        var swaps = 3 + q * 3, ms = Math.max(380, 780 - q * 130), prev = '';
+        for (var k = 0; k < swaps; k++) {
+          var a, b, key;
+          do { a = Math.floor(Math.random() * 4); b = (a + 1 + Math.floor(Math.random() * 3)) % 4; key = Math.min(a, b) + '-' + Math.max(a, b); } while (key === prev);
+          prev = key;
+          at = at.map(function (sl) { return sl === a ? b : sl === b ? a : sl; });
+          ev('shellSwap', { a: a, b: b, ms: ms }); sfx.swish();
+          await chk(sleep(ms + 90));
+        }
+        var right = at[bug]; G.ans = {};
+        S.g.st = 'ask'; pub(); sfx.go(); say(pick(L.shellAsk));
+        var g = S.g;
+        await chk(until(function () { return G.ids.every(function (id) { return G.ans[id] || S.players[id].away; }); }, 10000, true));
+        var good = G.ids.filter(function (id) { return G.ans[id] && G.ans[id].c === right; }).sort(function (x, y) { return G.ans[x].t - G.ans[y].t; });
+        good.forEach(function (id, i) { pts[id] = (pts[id] || 0) + (i === 0 ? 3 : 2); });
+        g.st = 'reveal'; g.right = right; g.picks = {}; Object.keys(G.ans).forEach(function (id) { g.picks[id] = G.ans[id].c; }); pub();
+        ev('shellReveal', { slot: right });
+        ev('results', { win: good, lose: G.ids.filter(function (id) { return good.indexOf(id) < 0; }) });
+        var col = JJ.KNAME[right].toLowerCase();
+        if (good.length) { sfx.good(); await chk(talk(pick(L.shellRight), { col: col, names: names(good) })); } else { sfx.wrong(); await chk(talk(pick(L.shellNone), { col: col })); }
+        await chk(sleep(1400));
+      }
+      return rankGroups(G.ids, function (id) { return [pts[id] || 0]; });
+    },
+    // Bubble Trouble: push your luck. Every bubble has a secret popping size.
+    bubble: async function () {
+      var pts = {}, ROUNDS = 3;
+      for (var r = 1; r <= ROUNDS; r++) {
+        G.lim = {}; G.n = {};
+        G.ids.forEach(function (id) { G.lim[id] = 8 + Math.floor(Math.random() * 23); });
+        S.g = { kind: 'bubble', r: r, of: ROUNDS, id: JJ.rnd(), st: 'ready', size: {}, popped: [], pts: pts };
+        G.ids.forEach(function (id) { S.g.size[id] = 0; });
+        pub(); ev('bubbleReady', G.ids);
+        await chk(say(fill(pick(L.bubbleStart), { r: r })));
+        var g = S.g; g.st = 'go'; G.goAt = Date.now(); pub(); sfx.go();
+        await chk(until(function () { return G.ids.every(function (id) { return g.popped.indexOf(id) >= 0 || S.players[id].away; }); }, 8000, true));
+        g.st = 'done';
+        var safe = G.ids.filter(function (id) { return g.popped.indexOf(id) < 0 && g.size[id] > 0; });
+        safe.forEach(function (id) { pts[id] = (pts[id] || 0) + g.size[id]; });
+        pub(); ev('bubbleDone', { safe: safe });
+        if (safe.length) {
+          var best = Math.max.apply(null, safe.map(function (id) { return g.size[id]; })), top = safe.filter(function (id) { return g.size[id] === best; });
+          sfx.good(); await chk(talk(pick(top.length > 1 ? L.bubbleTie : L.bubbleBig), { n: nm(top[0]), names: names(top), s: best }));
+        } else { sfx.wrong(); await chk(talk(pick(L.bubbleAllPop))); }
+        await chk(sleep(1400));
+      }
+      return rankGroups(G.ids, function (id) { return [pts[id] || 0]; });
+    },
+    // Glow Clock: count in your head after the firefly goes dark
+    glow: async function () {
+      var pts = {}, ROUNDS = 3, RANGE = [[6, 8], [9, 11], [12, 15]];
+      for (var r = 1; r <= ROUNDS; r++) {
+        var rg = RANGE[r - 1], target = rg[0] + Math.floor(Math.random() * (rg[1] - rg[0] + 1));
+        G.tap = {};
+        S.g = { kind: 'glow', r: r, of: ROUNDS, id: JJ.rnd(), st: 'ready', target: target, sec: 0 }; pub(); ev('glowReady');
+        await chk(say(fill(pick(L.glowStart), { r: r, s: target })));
+        await chk(sleep(500));
+        var g = S.g; g.st = 'count'; g.sec = 0; G.t0 = Date.now(); pub(); ev('glowBlink', 0); sfx.blip(0);
+        for (var k = 1; k <= 3; k++) {
+          await chk(until(function () { return Date.now() - G.t0 >= k * 1000; }, 1500, false));
+          g.sec = k; pub(); ev('glowBlink', k); sfx.blip(k);
+        }
+        await chk(until(function () { return Date.now() - G.t0 >= 3600; }, 700, false));
+        g.st = 'dark'; pub(); ev('glowDark');
+        await chk(until(function () { return G.ids.every(function (id) { return G.tap[id] != null || S.players[id].away; }); }, target * 1000 + 6000 - (Date.now() - G.t0), false));
+        var res = {}, err = {};
+        G.ids.forEach(function (id) { if (G.tap[id] != null) { res[id] = G.tap[id]; err[id] = Math.abs(G.tap[id] - target * 1000); } });
+        var order = Object.keys(err).sort(function (x, y) { return err[x] - err[y]; });
+        order.forEach(function (id, i) { pts[id] = (pts[id] || 0) + Math.max(1, 3 - i); });
+        g.st = 'reveal'; g.res = res; g.order = order; pub(); ev('glowReveal', { res: res, order: order });
+        ev('results', { win: order.slice(0, 1), lose: G.ids.filter(function (id) { return res[id] == null; }) });
+        if (order.length) { var w = order[0], d = err[w] / 1000; sfx.good(); await chk(talk(pick(d < .15 ? L.glowSpot : L.glowWin), { n: nm(w), d: d.toFixed(1), s: target })); }
+        else { sfx.wrong(); await chk(talk(pick(L.glowNone))); }
+        await chk(sleep(1800));
+      }
+      return rankGroups(G.ids, function (id) { return [pts[id] || 0]; });
+    },
+    // Fruit Frenzy: tap the matching colour first; hands off the puffer fish
+    fruit: async function () {
+      var pts = {}, N = 12, lastC = 0;
+      for (var k = 1; k <= N; k++) {
+        G.lock = {};
+        var c = k > 2 && lastC >= 0 && Math.random() < .2 ? -1 : Math.floor(Math.random() * 4); lastC = c; // never two puffers in a row
+        S.g = { kind: 'fruit', n: k, of: N, id: JJ.rnd(), st: 'wait', c: null, winner: null, out: [], stung: [], pts: pts }; pub(); ev('fruitWait');
+        var g = S.g;
+        await chk(sleep(1100 + Math.random() * 1800));
+        g.st = 'up'; g.c = c; pub(); ev('fruitUp', { c: c }); sfx.plop();
+        await chk(until(function () { return g.winner || G.ids.every(function (id) { return G.lock[id] || S.players[id].away; }); }, c < 0 ? 2300 : 3000, false));
+        g.st = 'done'; pub();
+        if (g.winner) { sfx.snap(); ev('fruitCatch', g.winner); say(fill(pick(L.fruitGot), { n: nm(g.winner) })); }
+        else { ev('fruitGone'); if (c < 0) say(g.stung.length ? fill(pick(L.fruitStung), { names: names(g.stung) }) : pick(L.fruitSafe)); else say(pick(L.fruitMiss)); }
+        await chk(sleep(1500));
+      }
+      return rankGroups(G.ids, function (id) { return [pts[id] || 0]; });
     }
   };
 
@@ -451,7 +609,7 @@
         '<p class="sub" style="margin:0">and enter room code</p><div class="codebig">' + esc(code) + '</div></div></div>' +
         '<p class="sub" style="margin-top:1.2vw">' + (n ? (cap ? esc(cap.n) + ' is the captain and can start the party from their phone.' : '') : 'Waiting for frogs to hop in…') + '</p>' +
         '<div class="tvbtns"><button class="btn y" type="button" data-tv="start"' + (n ? '' : ' disabled') + '>Start the party</button>' +
-        '<button class="btn ghost" type="button" data-tv="len">Length: ' + (S.len === 'quick' ? 'quick (3 games)' : 'full (5 games)') + '</button>' +
+        '<button class="btn ghost" type="button" data-tv="len">Length: ' + JJ.lenInfo(S.len).tv + '</button>' +
         '<button class="btn ghost" type="button" data-tv="new">New room</button></div>';
     } else if (S.phase === 'intro') {
       h = '<h2 class="big">Jungle Jam!</h2><p class="sub">Hosted by Tango the toucan, starring ' + esc(names(ids())) + '</p>'; cls = 'slim';
@@ -507,12 +665,34 @@
       } else if (g.kind === 'fizz') {
         top += '<div class="hsub">Round ' + g.r + ' of ' + g.of + '</div>';
         msg = g.st === 'ready' ? 'The pineapple is fizzing…' : g.st === 'go' ? '<span style="color:' + pcol(g.holder) + '">' + esc(nm(g.holder)) + '</span> has it! Throw it on!' : '<span class="hot">POP!</span> ' + esc(nm(g.popped)) + ' got juiced!';
+      } else if (g.kind === 'shell') {
+        top += '<div class="hsub">Round ' + g.q + ' of ' + g.of + '</div>';
+        msg = g.st === 'show' ? 'Watch the ladybird 🐞' : g.st === 'shuffle' ? 'Follow her shell…' : g.st === 'ask' ? 'Where is she? <span class="hot">Tap a colour!</span>' : 'She was under <span style="color:' + JJ.KCOL[g.right] + '">' + JJ.KNAME[g.right].toLowerCase() + '</span>!';
+        if (g.st === 'ask' || g.st === 'reveal') extra = '<div class="opts">' + JJ.KCOL.map(function (c, i) {
+          var rv = g.st === 'reveal', who = rv ? Object.keys(g.picks || {}).filter(function (id) { return g.picks[id] === i; }).map(function (id) { return '<i style="background:' + pcol(id) + '"></i>'; }).join('') : '';
+          return '<div class="opt' + (rv && i === g.right ? ' right' : '') + (rv && i !== g.right ? ' dim' : '') + '" style="--c:' + c + '">' + (rv && i === g.right ? '🐞' : '🥥') + '<span class="who">' + who + '</span></div>';
+        }).join('') + '</div>' + (g.st === 'ask' ? '<p class="hsub">' + g.answered.length + ' of ' + G.ids.length + ' answered</p>' : '');
+      } else if (g.kind === 'bubble') {
+        top += '<div class="hsub">Round ' + g.r + ' of ' + g.of + '</div>';
+        msg = g.st === 'ready' ? 'Get ready to blow…' : g.st === 'go' ? '<span class="hot">BLOW!</span> Stop before it pops!' : 'Bubbles banked!';
+        extra = G.ids.map(function (id) { var p = g.popped.indexOf(id) >= 0; return chip(id, p ? '💥' : (g.st === 'done' && g.size[id] ? '+' : '') + (g.size[id] || 0)); }).join('') +
+          '<div class="lanes">' + G.ids.map(function (id) { return '<div class="lane"><span class="ln">' + esc(nm(id)) + '</span><i style="width:' + Math.min(100, Math.round((g.size[id] || 0) / 30 * 100)) + '%;background:' + (g.popped.indexOf(id) >= 0 ? '#888' : pcol(id)) + '"></i></div>'; }).join('') + '</div>';
+      } else if (g.kind === 'glow') {
+        top += '<div class="hsub">Round ' + g.r + ' of ' + g.of + '</div>';
+        msg = g.st === 'ready' ? 'Count to <span class="hot">' + g.target + '</span> seconds' : g.st === 'count' ? 'Count along… tap at <span class="hot">' + g.target + '</span>!' : g.st === 'dark' ? 'Lights out! Keep counting… tap at <span class="hot">' + g.target + '</span>!' : 'The target was <span class="hot">' + g.target + '</span> seconds';
+        if (g.st === 'reveal') extra = (g.order || []).map(function (id) { return chip(id, (g.res[id] / 1000).toFixed(1) + 's'); }).join('') + G.ids.filter(function (id) { return (g.order || []).indexOf(id) < 0; }).map(function (id) { return chip(id, '—'); }).join('');
+      } else if (g.kind === 'fruit') {
+        top += '<div class="hsub">Fruit ' + g.n + ' of ' + g.of + '</div>';
+        msg = g.st === 'wait' ? 'Watch the water…' : g.st === 'up' ? (g.c < 0 ? '<span class="hot">🐡 Puffer fish! Hands off!</span>' : '<span class="fpill' + (JJ.KDARK[g.c] ? ' dk' : '') + '" style="--c:' + JJ.KCOL[g.c] + '">' + JJ.FRUIT[g.c] + '!</span>') : g.winner ? esc(nm(g.winner)) + ' grabbed it!' : g.c < 0 ? 'The puffer swam off' : 'Too slow!';
+        extra = G.ids.map(function (id) { return chip(id, (g.pts[id] || 0) + (g.out.indexOf(id) >= 0 ? ' 💫' : '') + (g.stung.indexOf(id) >= 0 ? ' 🐡' : '')); }).join('');
       }
       h = '<div class="htop">' + top + '</div><div class="hmsg">' + msg + '</div>' + (extra ? '<div class="hx">' + extra + '</div>' : '') + '<div class="hbar"><i id="hbar"></i></div>';
     }
     if (h !== lastHud) { lastHud = h; $('hud').innerHTML = h; $('hud').hidden = !h; }
     var big = '';
     if (S.phase === 'play' && g && g.kind === 'race' && g.st === 'count') big = String(g.n);
+    if (S.phase === 'play' && g && g.kind === 'glow' && g.st === 'count') big = g.sec ? String(g.sec) : 'Go!';
+    $('shellsFlat').hidden = !!W || !(S.phase === 'play' && g && g.kind === 'shell');
     $('bigText').textContent = big; $('bigText').hidden = !big;
   }
   function renderChips() {
@@ -525,12 +705,28 @@
   setInterval(function () { var b = document.getElementById('hbar'); if (b) b.style.width = (endsTotal ? Math.max(0, (ends - Date.now()) / endsTotal * 100) : 0) + '%'; }, 100);
 
   /* ---------- the flat version's effects (used when there is no 3D) ---------- */
+  var FS = {};
   function flat(name, d) {
     if (name === 'flower' || name === 'key') {
       var i = name === 'flower' ? d : d.c, el = document.getElementById('fl' + i); if (!el) return;
       el.classList.remove('lit'); void el.offsetWidth; el.classList.add('lit');
     }
     if (W) return;
+    if (name === 'shellShow') {
+      var sf = $('shellsFlat'); FS.at = [0, 1, 2, 3]; FS.bug = d.bug;
+      sf.innerHTML = JJ.KCOL.map(function (c, i) { return '<span class="slot" style="left:' + i * 16 + 'vw;--c:' + c + '"></span>'; }).join('') + '<span class="lb" id="fsBug" style="left:' + d.bug * 16 + 'vw">🐞</span>' +
+        [0, 1, 2, 3].map(function (i) { return '<span class="sh" id="fs' + i + '" style="left:' + i * 16 + 'vw">🥥</span>'; }).join('');
+      var bsh = $('fs' + d.bug); setTimeout(function () { bsh.classList.add('up'); }, 300); setTimeout(function () { bsh.classList.remove('up'); }, 2300);
+    }
+    if (name === 'shellSwap' && FS.at) {
+      FS.at.forEach(function (sl, i) {
+        if (sl !== d.a && sl !== d.b) return;
+        var to = sl === d.a ? d.b : d.a, el = $('fs' + i); FS.at[i] = to;
+        if (el) { el.style.transition = 'left ' + d.ms + 'ms ease-in-out'; el.style.left = to * 16 + 'vw'; }
+      });
+      var lb = $('fsBug'); if (lb) { lb.style.transition = 'left ' + d.ms + 'ms ease-in-out'; lb.style.left = FS.at[FS.bug] * 16 + 'vw'; }
+    }
+    if (name === 'shellReveal' && FS.at) FS.at.forEach(function (sl, i) { var el = $('fs' + i); if (el) el.classList.add('up'); });
     if (name === 'parade') {
       var box = $('parade'), E = { butterflies: '🦋', ladybirds: '🐞', caterpillars: '🐛' };
       box.innerHTML = ''; box.hidden = false;
@@ -546,7 +742,7 @@
     audio();
     var a = b.dataset.tv;
     if (a === 'start') startShow();
-    else if (a === 'len') { S.len = S.len === 'quick' ? 'full' : 'quick'; pub(); }
+    else if (a === 'len') { S.len = JJ.nextLen(S.len); pub(); }
     else if (a === 'again') toLobby();
     else if (a === 'new') {
       if (Date.now() - armNew > 3000) { armNew = Date.now(); JJ.toast('Press New room again to close this room and make a new one.'); return; }
@@ -585,7 +781,7 @@
     if (JJ.store.get('jj-3d') === '0' || /[?&]flat\b/.test(location.search)) return;
     function js(src, ok) { var el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = function () { console.warn('3D did not load'); }; document.head.appendChild(el); }
     js('vendor/three.min.js', function () {
-      js('js/world.js?v=1', function () {
+      js('js/world.js?v=2', function () {
         try { W = JJ.makeWorld && JJ.makeWorld($('world'), { bubble: $('bubble') }); } catch (e) { console.error(e); W = null; }
         if (W) { document.body.classList.add('three'); JJ.world = W; lastStage = ''; lastHud = ''; render(); }
       });

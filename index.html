@@ -128,7 +128,7 @@ body.three #bubble{max-width:24vw}
 .rank .plus{font:1.8vw var(--disp);color:var(--sun)}
 .chip{display:inline-flex;align-items:center;gap:.4vw;background:var(--c);color:#fff;border-radius:2vw;padding:.3vw .9vw;font-weight:900;font-size:1.3vw;text-shadow:0 .1vw .2vw rgba(0,0,0,.45);margin:.2vw}
 .chip b{background:rgba(0,0,0,.25);border-radius:1vw;padding:0 .5vw}
-#hud{position:absolute;left:50%;top:1.2vw;transform:translateX(-50%);width:min(58vw,1000px);background:rgba(8,32,20,.72);border:.2vw solid rgba(255,255,255,.16);border-radius:1.6vw;padding:1vw 1.6vw;text-align:center;backdrop-filter:blur(5px);z-index:3}
+#hud{position:absolute;left:50%;top:1.2vw;transform:translateX(-50%);width:min(44vw,1000px);background:rgba(8,32,20,.72);border:.2vw solid rgba(255,255,255,.16);border-radius:1.6vw;padding:1vw 1.6vw;text-align:center;backdrop-filter:blur(5px);z-index:3}
 body.three #hud{left:28vw;transform:none;width:44vw}
 body.three #hud .flowers,body.three #hud .lanes{display:none}
 .htop{display:flex;justify-content:space-between;align-items:baseline}
@@ -167,6 +167,14 @@ body.three .pchip{padding:.3vw 1.2vw}
 #bubble::after{content:'';position:absolute;left:3vw;bottom:-1.1vw;border:.7vw solid transparent;border-top:1vw solid var(--cream);border-bottom:0}
 #bubble.r::after{left:auto;right:3vw}
 #bubble.s::after{left:-1.1vw;bottom:auto;top:1.2vw;border:.7vw solid transparent;border-right:1.1vw solid var(--cream);border-left:0}
+.fpill{display:inline-block;background:var(--c);color:#fff;border-radius:1.2vw;padding:.1vw 1.4vw;font:2.8vw/1.3 var(--disp);text-shadow:0 .2vw 0 rgba(0,0,0,.3);box-shadow:0 0 1.6vw var(--c)}
+.fpill.dk{color:#1d1d00;text-shadow:none}
+#shellsFlat{position:absolute;left:50%;top:44%;width:60vw;height:13vw;margin-left:-30vw;z-index:2}
+#shellsFlat .slot{position:absolute;bottom:0;width:12vw;height:2.4vw;border-radius:1.2vw;background:var(--c)}
+#shellsFlat .sh,#shellsFlat .lb{position:absolute;bottom:1.2vw;width:12vw;text-align:center;line-height:1}
+#shellsFlat .sh{font-size:9vw;z-index:2;transition:transform .35s}
+#shellsFlat .sh.up{transform:translateY(-6vw) rotate(-12deg)}
+#shellsFlat .lb{font-size:4.4vw;z-index:1}
 #parade{position:absolute;left:0;right:0;top:35%;height:30%;z-index:2;overflow:hidden}
 #parade span{position:absolute;left:-8vw;font-size:6vw;animation:march 2.6s linear forwards}
 @keyframes march{to{transform:translateX(116vw)}}
@@ -193,7 +201,7 @@ body:not(.three) #tango2d{display:block}
   </div>
   <div class="panel">
     <h2>The minigames</h2>
-    <div class="games"><div><b>👅 Fly Snatch</b>Fastest tongue wins</div><div><b>🛶 Paddle Dash</b>Tap to race</div><div><b>🌺 Flower Power</b>Copy the pattern</div><div><b>🐞 Critter Count</b>Count the bugs</div><div><b>🍍 Fizz Pop</b>Don’t get juiced</div></div>
+    <div class="games"><div><b>👅 Fly Snatch</b>Fastest tongue wins</div><div><b>🛶 Paddle Dash</b>Tap to race</div><div><b>🌺 Flower Power</b>Copy the pattern</div><div><b>🐞 Critter Count</b>Count the bugs</div><div><b>🍍 Fizz Pop</b>Don’t get juiced</div><div><b>🥥 Shell Shuffle</b>Follow the ladybird</div><div><b>🧼 Bubble Trouble</b>Blow, but don’t pop</div><div><b>✨ Glow Clock</b>Count in the dark</div><div><b>🍇 Fruit Frenzy</b>Grab the right colour</div></div>
     <p class="hint">2 to 8 players. Win games to collect stars; most stars is king of the jungle.</p>
   </div>
 </div>
@@ -213,15 +221,16 @@ body:not(.three) #tango2d{display:block}
   <div id="hud" hidden></div>
   <div id="bigText" hidden></div>
   <div id="parade" hidden></div>
+  <div id="shellsFlat" hidden></div>
   <div id="chips"></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="js/relay.js?v=1"></script>
-<script src="js/common.js?v=1"></script>
-<script src="js/tv.js?v=1"></script>
-<script src="js/pad.js?v=1"></script>
+<script src="js/relay.js?v=2"></script>
+<script src="js/common.js?v=2"></script>
+<script src="js/tv.js?v=2"></script>
+<script src="js/pad.js?v=2"></script>
 </body>
 </html>

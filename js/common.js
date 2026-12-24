@@ -32,8 +32,19 @@
     race: { name: 'Paddle Dash', icon: '🛶', how: 'Race your lily pad across the lagoon. Tap your big button as fast as you can to paddle!', ctl: 'big' },
     mem: { name: 'Flower Power', icon: '🌺', how: 'Watch the flowers light up, then repeat the pattern on your four flower keys. One slip and you go splash!', ctl: 'keys' },
     count: { name: 'Critter Count', icon: '🐞', how: 'Bugs are marching over the log. Count them carefully, then pick the right number on your flower keys.', ctl: 'keys' },
-    fizz: { name: 'Fizz Pop', icon: '🍍', how: 'A fizzing pineapple is about to pop! If it lands on you, tap your big button to throw it on. Whoever holds it when it pops gets juiced.', ctl: 'big' }
+    fizz: { name: 'Fizz Pop', icon: '🍍', how: 'A fizzing pineapple is about to pop! If it lands on you, tap your big button to throw it on. Whoever holds it when it pops gets juiced.', ctl: 'big' },
+    shell: { name: 'Shell Shuffle', icon: '🥥', how: 'A ladybird hides under a coconut shell, then the shells get shuffled. Follow her shell and tap the colour it stops on!', ctl: 'keys' },
+    bubble: { name: 'Bubble Trouble', icon: '🧼', how: 'Tap your big button to blow your bubble bigger. Stop before it pops! Bubbles that survive score their size.', ctl: 'big' },
+    glow: { name: 'Glow Clock', icon: '✨', how: 'The firefly flashes for three seconds, then the lights go out. Keep counting in your head and tap your big button on the target number!', ctl: 'big' },
+    fruit: { name: 'Fruit Frenzy', icon: '🍇', how: 'When a fruit pops out of the water, tap the key of the same colour. First frog to grab it keeps it. Never touch the puffer fish!', ctl: 'keys' }
   };
+  JJ.ALL = ['snap', 'race', 'mem', 'count', 'fizz', 'shell', 'bubble', 'glow', 'fruit'];
+  // party lengths: how many games each one plays
+  JJ.LENS = { quick: { n: 3, tv: 'quick (3 games)', pad: 'Quick party (3 games)' }, full: { n: 6, tv: 'full (6 games)', pad: 'Full party (6 games)' }, all: { n: 99, tv: 'marathon (all 9 games)', pad: 'Marathon (all 9 games)' } };
+  JJ.nextLen = function (l) { return l === 'quick' ? 'full' : l === 'full' ? 'all' : 'quick'; };
+  JJ.lenInfo = function (l) { return JJ.LENS[l] || JJ.LENS.quick; };
+  // Fruit Frenzy: one fruit per flower key colour
+  JJ.FRUIT = ['Grapes', 'Berry', 'Lime', 'Banana'];
 
   // a small frog for the home screen and the phones
   JJ.frogSvg = function (c) {

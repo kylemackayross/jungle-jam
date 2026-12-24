@@ -226,6 +226,17 @@
     function confetti(secs, at) { confOn = now + secs; cbits.forEach(function (b) { respawn(b, true, at); }); }
     function respawn(b, high, at) { var c = at || new V3(0, 0, 0); b.p.set(c.x + rand(-9, 9), high ? rand(8, 16) : 11, c.z + rand(-6, 5)); b.v.set(rand(-.3, .3), -rand(1.2, 2.6), rand(-.3, .3)); }
 
+    /* ---------- dusk: Glow Clock turns the lagoon to night ---------- */
+    var dusk = 0, DAY = { top: skyMat.uniforms.top.value.clone(), mid: skyMat.uniforms.mid.value.clone(), bot: skyMat.uniforms.bot.value.clone(), fog: scene.fog.color.clone(), deep: waterMat.uniforms.deep.value.clone(), shallow: waterMat.uniforms.shallow.value.clone(), sky: waterMat.uniforms.sky.value.clone() };
+    var NIGHT = { top: new T.Color('#0e1238'), mid: new T.Color('#3c3c7a'), bot: new T.Color('#ff7a4a'), fog: new T.Color('#2a3350'), deep: new T.Color('#04202c'), shallow: new T.Color('#0f4a55'), sky: new T.Color('#2a3a6a') };
+    function applyDusk(k) {
+      ['top', 'mid', 'bot'].forEach(function (n) { skyMat.uniforms[n].value.copy(DAY[n]).lerp(NIGHT[n], k); });
+      ['deep', 'shallow', 'sky'].forEach(function (n) { waterMat.uniforms[n].value.copy(DAY[n]).lerp(NIGHT[n], k); });
+      scene.fog.color.copy(DAY.fog).lerp(NIGHT.fog, k);
+      sun.intensity = 1.6 * (1 - .7 * k); hemi.intensity = .35 * (1 - .45 * k); rim.intensity = .7 * (1 - .5 * k);
+      renderer.toneMappingExposure = 1.05 * (1 - .25 * k); fireflies.material.size = .35 + .35 * k;
+    }
+
     /* ---------- Tango the toucan ---------- */
     var tango = (function () {
       var g = new T.Group(); g.position.set(-7.1, 2.85, -.6); g.rotation.y = .55; g.scale.setScalar(1.3); scene.add(g);
@@ -298,6 +309,17 @@
     /* ---------- frogs ---------- */
     var frogs = {}, order = [], ST = null, phase = '', gameKey = '', phaseT0 = 0, now = 0;
     function tagDraw(f) { return function (g, w, h) { g.font = '700 52px Nunito, sans-serif'; var tw = Math.min(w - 40, g.measureText(f.name).width + 60); g.fillStyle = 'rgba(8,32,20,.78)'; rr(g, (w - tw) / 2, 8, tw, h - 16, (h - 16) / 2); g.fill(); g.lineWidth = 6; g.strokeStyle = f.col; g.stroke(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(f.name, w / 2, h / 2 + 2, w - 70); }; }
+    function badgeDraw(f) { return function (g, w, h) { if (!f.badgeTxt) return; g.font = '60px ' + DISP; var tw = Math.min(w - 8, g.measureText(f.badgeTxt).width + 48); g.fillStyle = f.badgeCol || '#ffd23f'; rr(g, (w - tw) / 2, 6, tw, h - 12, (h - 12) / 2); g.fill(); g.fillStyle = '#12261a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(f.badgeTxt, w / 2, h / 2 + 3, w - 30); }; }
+    function setBadge(f, txt, col) { txt = txt || ''; if (f.badgeTxt === txt && f.badgeCol === col) return; f.badgeTxt = txt; f.badgeCol = col; redraw(f.badgeT); f.badge.visible = !!txt; }
+    var bubT = tex(256, 256, function (g, w, h) {
+      var cx = w / 2, cy = h / 2, R = w / 2 - 4;
+      var rg = g.createRadialGradient(cx, cy, R * .2, cx, cy, R);
+      rg.addColorStop(0, 'rgba(255,255,255,0.04)'); rg.addColorStop(.72, 'rgba(225,242,255,0.12)'); rg.addColorStop(.93, 'rgba(255,255,255,0.7)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, R, 0, 6.283); g.fill();
+      if (g.createConicGradient) { var cg = g.createConicGradient(.6, cx, cy); ['#ff8fd0', '#ffe070', '#8dffa8', '#7fd4ff', '#b98fff', '#ff8fd0'].forEach(function (c, i) { cg.addColorStop(i / 5, c); }); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .6; g.fillStyle = cg; g.fillRect(0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+      g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(cx - R * .42, cy - R * .45, R * .2, R * .09, -.7, 0, 6.283); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(cx + R * .46, cy + R * .4, R * .06, 0, 6.283); g.fill();
+    });
     var crownM = std(0xffc61a, { metalness: .2, roughness: .35, emissive: 0xffa800, emissiveIntensity: .6, side: T.DoubleSide });
     function makeFrog(id, P) {
       var col = new T.Color(JJ.PCOL[P.ci % 8]), f = { id: id, ci: P.ci, name: P.n, col: JJ.PCOL[P.ci % 8], mode: 'idle', mt0: now, hopT: -9, splashT: -9, juiceT: -9, tongueT: -9, blink: rand(2.5, 5), ph: rand(0, 6) };
@@ -340,7 +362,13 @@
       for (var k3 = 0; k3 < 6; k3++) mesh(juice, sph(.12, 10, 8), std(0xffd21f, { transparent: true, opacity: .85, roughness: .1 }), rand(-.35, .35), rand(.55, .85), rand(-.1, .35)).scale.set(1, .45, 1);
       // name tag
       f.tagT = tex(512, 128, tagDraw(f)); var tag = new T.Sprite(new T.SpriteMaterial({ map: f.tagT, depthTest: false, transparent: true, fog: false })); tag.scale.set(1.9, .47, 1); tag.position.y = 1.55; tag.renderOrder = 10; g.add(tag); f.tag = tag;
+      // a score badge over the name tag (bubble sizes, Glow Clock times)
+      f.badgeT = tex(256, 96, badgeDraw(f)); var bdg = new T.Sprite(new T.SpriteMaterial({ map: f.badgeT, depthTest: false, transparent: true, fog: false })); bdg.scale.set(1.15, .43, 1); bdg.renderOrder = 11; bdg.visible = false; g.add(bdg); f.badge = bdg;
       shade(g, true, false);
+      // Bubble Trouble: a soap bubble in front of the mouth
+      var bm = new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: .04, metalness: 0, transparent: true, opacity: .3, iridescence: 1, iridescenceIOR: 1.35, iridescenceThicknessRange: [120, 700], clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 2.4, depthWrite: false });
+      f.bub = mesh(g, sph(1, 36, 24), bm); f.bub.visible = false; f.bub.renderOrder = 5; f.bubR = 0; f.bubWant = 0; f.bubFly = -9;
+      f.bubS = new T.Sprite(new T.SpriteMaterial({ map: bubT, transparent: true, depthWrite: false })); f.bubS.scale.set(2.06, 2.06, 1); f.bubS.renderOrder = 6; f.bub.add(f.bubS);
       f.pos = new V3(rand(-3, 3), 6, 2); f.want = new V3(); f.yaw = 0; f.wantYaw = 0;
       root.position.copy(f.pos);
       return f;
@@ -401,6 +429,93 @@
     }
     function clearBugs() { bugs.forEach(function (b) { scene.remove(b.g); }); bugs = []; }
 
+    /* ---------- Shell Shuffle: four coconut shells on a plank across the log, one per flower colour ---------- */
+    var SLOTX = [-4.5, -1.5, 1.5, 4.5], SHY = .9;
+    var shellG = new T.Group(); shellG.visible = false; scene.add(shellG);
+    var plank = mesh(shellG, new T.BoxGeometry(12.6, .14, 1.8), std(0xa8743f, { roughness: .85 }), 0, SHY - .07, LOGZ); shade(plank, true, true);
+    SLOTX.forEach(function (x, i) { var m = mesh(shellG, new T.CircleGeometry(.8, 36), std(FCOL[i].clone(), { roughness: .5, emissive: FCOL[i].clone(), emissiveIntensity: .35 }), x, SHY + .006, LOGZ); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; });
+    var cocoT = tex(256, 128, function (g, w, h) { g.fillStyle = '#6b4424'; g.fillRect(0, 0, w, h); g.lineWidth = 1.6; for (var i = 0; i < 1100; i++) { g.strokeStyle = ['#4a2c14', '#8a5a30', '#5a3818'][i % 3]; g.globalAlpha = .6; var x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-5, 5), y + rand(4, 12)); g.stroke(); } g.globalAlpha = 1; });
+    var domeGeo = new T.SphereGeometry(.6, 30, 14, 0, Math.PI * 2, 0, Math.PI / 2), shellOutM = std(0xffffff, { map: cocoT, roughness: .9 }), shellInM = std(0xf4ead2, { roughness: .7, side: T.BackSide });
+    var shells = [0, 1, 2, 3].map(function (i) {
+      var g = new T.Group(); g.position.set(SLOTX[i], SHY, LOGZ); shellG.add(g);
+      var dome = new T.Group(); g.add(dome);
+      mesh(dome, domeGeo, shellOutM).scale.y = .85; mesh(dome, domeGeo, shellInM).scale.set(.97, .83, .97);
+      for (var k = 0; k < 3; k++) mesh(dome, sph(.05, 8, 6), std(0x2a1608), Math.cos(k * 2.1) * .1, .5, Math.sin(k * 2.1) * .1);
+      shade(g, true, true);
+      return { g: g, dome: dome, slot: i, lift: 0, liftTo: 0, mv: null };
+    });
+    var shellBug = makeBug('ladybirds'); scene.remove(shellBug.g); shellBug.g.scale.setScalar(1.25); var shellS = { bug: 0 };
+
+    /* ---------- Glow Clock: a big firefly over the stump ---------- */
+    var bigFly = new T.Group(); bigFly.visible = false; bigFly.scale.setScalar(1.7); bigFly.position.set(0, 4, -1.8); scene.add(bigFly);
+    mesh(bigFly, new T.CapsuleGeometry(.08, .2, 4, 10), std(0x3a2a1a, { roughness: .5 })).rotation.x = Math.PI / 2;
+    var bfHead = mesh(bigFly, sph(.085, 14, 10), std(0x231a12), 0, .02, .17);
+    [-1, 1].forEach(function (s) { mesh(bfHead, sph(.03, 8, 6), basic(0xffffff), s * .04, .03, .06); var an = mesh(bfHead, cyl(.006, .006, .16, 4), basic(0x222222), s * .03, .1, .02); an.rotation.set(.5, 0, -s * .4); });
+    var bfTailM = std(0xe6ff7a, { emissive: 0xc8ff3a, emissiveIntensity: .4, roughness: .3 });
+    mesh(bigFly, sph(.13, 16, 12), bfTailM, 0, -.02, -.2).scale.set(1, .9, 1.35);
+    var bfWings = [-1, 1].map(function (s) { var w = mesh(bigFly, new T.PlaneGeometry(.26, .12), new T.MeshBasicMaterial({ color: 0xeaf8ff, transparent: true, opacity: .5, side: T.DoubleSide }), s * .13, .07, 0); w.rotation.x = -Math.PI / 2; return w; });
+    var bfGlow = glow(bigFly, 0, -.02, -.2, 3, 0xd8ff6a, .3);
+    var bfLight = new T.PointLight(0xd8ff6a, 0, 8, 1.6); scene.add(bfLight); // always in the scene, so turning it on never rebuilds shaders
+    var glowS = { mode: 'off', flash: 0 };
+
+    /* ---------- Fruit Frenzy: fruit (and a puffer fish) popping out of the water ---------- */
+    var FRUITP = new V3(0, 2.72, 5.5), fruitG = new T.Group(); fruitG.visible = false; scene.add(fruitG);
+    function grapes() {
+      var g = new T.Group(), m = std(0x8b3fe0, { roughness: .22 });
+      for (var L = 0; L < 4; L++) { var n = 6 - L, rad = .3 - L * .075; for (var k = 0; k < n; k++) { var a = k / n * 6.283 + L * .6; mesh(g, sph(.14, 14, 10), m, Math.cos(a) * rad, .3 - L * .2, Math.sin(a) * rad); } }
+      mesh(g, sph(.14, 14, 10), m, 0, -.5, 0); mesh(g, cyl(.025, .03, .3, 6), std(0x6b4a26), 0, .55, 0);
+      var lf = mesh(g, leafGeo, leafM, .05, .5, 0); lf.scale.setScalar(.22); lf.rotation.set(-1, .5, -1.1);
+      return g;
+    }
+    function berries() {
+      var g = new T.Group(), m = std(0x3a64d8, { roughness: .5 }), cm = std(0x1d2f70, { roughness: .6 });
+      [[-.21, -.08, .06], [.21, -.08, .06], [0, .26, -.04]].forEach(function (p) { var b = mesh(g, sph(.25, 22, 16), m, p[0], p[1], p[2]); for (var k = 0; k < 5; k++) { var c = mesh(b, new T.ConeGeometry(.035, .08, 4), cm, Math.cos(k * 1.2566) * .05, .24, Math.sin(k * 1.2566) * .05); c.rotation.set(Math.sin(k * 1.2566) * .6, 0, -Math.cos(k * 1.2566) * .6); } });
+      var lf = mesh(g, leafGeo, leafM, 0, .5, 0); lf.scale.setScalar(.2); lf.rotation.set(-1.2, 0, .3);
+      return g;
+    }
+    function lime() {
+      var g = new T.Group(), m = std(0x3fc23a, { roughness: .35 });
+      mesh(g, sph(.38, 26, 18), m).scale.set(1.2, .95, .95);
+      [-1, 1].forEach(function (s) { mesh(g, sph(.07, 10, 8), m, s * .46, 0, 0); });
+      var lf = mesh(g, leafGeo, leafM, .1, .3, 0); lf.scale.setScalar(.22); lf.rotation.set(-.6, .2, -1.3);
+      return g;
+    }
+    function banana() {
+      var g = new T.Group(), pts = [], ym = std(0xffd21f, { roughness: .45 });
+      for (var i = 0; i <= 10; i++) { var a = -1 + i / 10 * 2; pts.push(new V3(Math.sin(a) * .62, -Math.cos(a) * .62 + .45, 0)); }
+      mesh(g, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 30, .15, 14, false), ym);
+      mesh(g, sph(.15, 14, 10), ym, pts[0].x, pts[0].y, 0); mesh(g, sph(.15, 14, 10), ym, pts[10].x, pts[10].y, 0);
+      var st = mesh(g, cyl(.04, .06, .18, 6), std(0x7a8a2a), pts[10].x + .05, pts[10].y + .12, 0); st.rotation.z = -.6;
+      mesh(g, sph(.05, 8, 6), std(0x3a2a10), pts[0].x - .1, pts[0].y + .07, 0);
+      g.rotation.z = .2;
+      return g;
+    }
+    function puffer() {
+      var g = new T.Group(), m = std(0xf0a060, { roughness: .5 }), belly = std(0xfff1d6, { roughness: .6 }), sm = std(0x8a4a1e, { roughness: .5 }), up = new V3(0, 1, 0);
+      mesh(g, sph(.42, 26, 18), m); mesh(g, sph(.36, 20, 14), belly, 0, -.1, .12).scale.set(.95, .8, .8);
+      for (var k = 0; k < 44; k++) { var u = Math.acos(1 - 2 * (k + .5) / 44), v = k * 2.39996, dir = new V3(Math.sin(u) * Math.cos(v), Math.cos(u), Math.sin(u) * Math.sin(v)); if (dir.z > .55 && dir.y > -.2) continue; var sp = mesh(g, new T.ConeGeometry(.045, .2, 5), sm, dir.x * .45, dir.y * .45, dir.z * .45); sp.quaternion.setFromUnitVectors(up, dir); }
+      [-1, 1].forEach(function (s) { var e = mesh(g, sph(.12, 14, 10), std(0xffffff, { roughness: .2 }), s * .17, .12, .33); mesh(e, sph(.065, 10, 8), basic(0x111111), 0, 0, .08); });
+      mesh(g, new T.TorusGeometry(.06, .025, 8, 16), std(0xd0505a), 0, -.08, .41);
+      [-1, 1].forEach(function (s) { var fin = mesh(g, new T.ConeGeometry(.12, .22, 4), m, s * .46, -.02, 0); fin.rotation.z = s * Math.PI / 2; fin.scale.z = .3; });
+      return g;
+    }
+    var fruitModels = [grapes(), berries(), lime(), banana(), puffer()], FSC = [.8, 1, 1, 1, .72];
+    fruitModels.forEach(function (m) { m.visible = false; fruitG.add(m); shade(m, true, false); });
+    var fruitGlow = glow(fruitG, 0, 0, -.35, 3, 0xffffff, 0);
+    var fruitS = { mode: 'off', t0: 0, c: 0, carry: null, puff: -9 };
+    // a jet of water that holds the fruit up, so it reads as in front of the frogs
+    var spoutT = tex(64, 256, function (g, w, h) { var lg = g.createLinearGradient(0, 0, w, 0); lg.addColorStop(0, 'rgba(255,255,255,.15)'); lg.addColorStop(.35, 'rgba(255,255,255,.85)'); lg.addColorStop(.5, 'rgba(255,255,255,.35)'); lg.addColorStop(.7, 'rgba(255,255,255,.8)'); lg.addColorStop(1, 'rgba(255,255,255,.15)'); g.fillStyle = lg; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.9)'; for (var i = 0; i < 40; i++) g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 4, 6 + Math.random() * 14); }, [1, 1]);
+    var spout = mesh(scene, new T.CylinderGeometry(.1, .24, 1, 20, 1, true), new T.MeshBasicMaterial({ color: 0xc8f6ff, map: spoutT, transparent: true, opacity: .55, depthWrite: false, side: T.DoubleSide }), FRUITP.x, 0, FRUITP.z);
+    spout.visible = false;
+
+    // leaving a game (or the play phase) clears its props
+    function hideProps() {
+      shellG.visible = false; if (shellBug.g.parent) shellBug.g.parent.remove(shellBug.g);
+      bigFly.visible = false; glowS.mode = 'off'; bfLight.intensity = 0;
+      if (fruitS.mode !== 'caught') { fruitG.visible = false; fruitS.mode = 'off'; }
+      Object.keys(frogs).forEach(function (id) { var f = frogs[id]; f.bub.visible = false; f.bubR = f.bubWant = 0; f.bubFly = -9; setBadge(f, ''); if (f.mode === 'think') setMode(f, 'idle'); });
+    }
+
     /* ---------- layout ---------- */
     function homeSpot(i, n) {
       var sp = Math.min(2.3, 13 / Math.max(1, n)), x = (i - (n - 1) / 2) * sp;
@@ -430,6 +545,7 @@
         if (phase === 'lobby' || phase === 'intro' || phase === 'title') ids.forEach(function (id) { setMode(frogs[id], 'idle'); frogs[id].juiceT = -9; });
         if (phase !== 'play') ids.forEach(function (id) { if (frogs[id].mode === 'race' || frogs[id].mode === 'dizzy') setMode(frogs[id], 'idle'); });
         if (phase === 'intro') { ids.forEach(function (id, i) { setTimeout(function () { hop(frogs[id], 1); }, i * 180); }); }
+        hideProps();
         if (phase === 'final') { /* handled by the final event */ }
         else if (prev === 'final') { confOn = 0; }
       }
@@ -437,6 +553,11 @@
         var f = frogs[id];
         f.crown.visible = (S.phase === 'lobby' && id === S.captain) || (S.phase === 'final' && (S.winner || []).indexOf(id) >= 0);
       });
+      var g = S.g;
+      if (S.phase === 'play' && g && g.kind === 'bubble') {
+        var rmax = Math.min(.85, Math.min(2.3, 13 / Math.max(1, ids.length)) * .42);
+        ids.forEach(function (id) { var f = frogs[id], sz = g.size[id] || 0, p = g.popped.indexOf(id) >= 0; if (!p && f.bubFly < 0) f.bubWant = sz ? .12 + Math.min(1, sz / 30) * (rmax - .12) : 0; setBadge(f, p ? 'POP' : sz ? String(sz) : '', p ? '#ff9a8a' : '#c8f4ff'); });
+      }
     }
 
     /* ---------- one-off moments ---------- */
@@ -451,7 +572,7 @@
           if (fly.position.y < .5) fly.position.set(rand(-6, 6), 4, -3);
           break;
         case 'flyGo': flyS.mode = 'land'; flyS.t0 = now; flyS.from.copy(fly.position); break;
-        case 'tongue': if (f) { f.tongueT = now; flyS.mode = 'caught'; flyS.carry = f; flyS.t0 = now; landGlow.material.opacity = 0; setTimeout(function () { hop(f, .9); setMode(f, 'cheer'); setTimeout(function () { if (f.mode === 'cheer') setMode(f, 'idle'); }, 1500); }, 450); } break;
+        case 'tongue': if (f) { f.tongueT = now; f.tongueTo = STUMP; flyS.mode = 'caught'; flyS.carry = f; flyS.t0 = now; landGlow.material.opacity = 0; setTimeout(function () { hop(f, .9); setMode(f, 'cheer'); setTimeout(function () { if (f.mode === 'cheer') setMode(f, 'idle'); }, 1500); }, 450); } break;
         case 'flyAway': flyS.mode = 'away'; flyS.t0 = now; flyS.from.copy(fly.position); landGlow.material.opacity = 0; break;
         case 'raceReady': finish.visible = true; (d || []).forEach(function (id) { if (frogs[id]) setMode(frogs[id], 'race'); }); break;
         case 'finish': if (f) { setMode(f, 'cheer'); burst(f.root.position.clone().setY(1.2), f.col, 40, 3, 4, 1.2, 6); ripple(f.root.position.x, f.root.position.z, 1.4); } break;
@@ -467,6 +588,44 @@
         case 'fizzStart': if (frogs[d]) { pine.visible = true; pine.scale.setScalar(1); pineS.mode = 'hold'; pineS.holder = frogs[d]; pineS.t0 = now; } break;
         case 'pass': if (frogs[d.to] && frogs[d.from]) { pineS.mode = 'fly'; pineS.from.copy(pine.position); pineS.holder = frogs[d.to]; pineS.t0 = now; hop(frogs[d.from], .5); } break;
         case 'pop': if (f) { pineS.mode = 'pop'; pine.visible = false; var pp = f.root.position; burst(new V3(pp.x, 1.4, pp.z), '#ffd21f', 90, 4.5, 5, 1.4, 7); burst(new V3(pp.x, 1.4, pp.z), '#ffffff', 30, 3, 4, .8, 5); f.juiceT = now; setMode(f, 'sad'); hop(f, .4); order.forEach(function (id) { if (id !== d && frogs[id]) setMode(frogs[id], 'cheer'); }); setTimeout(function () { order.forEach(function (id) { if (frogs[id] && frogs[id].mode === 'cheer') setMode(frogs[id], 'idle'); }); }, 1800); } break;
+        case 'shellShow':
+          shellG.visible = true; shellS.bug = d.bug;
+          shells.forEach(function (sh, i) { sh.slot = i; sh.mv = null; sh.lift = sh.liftTo = 0; sh.g.position.set(SLOTX[i], SHY, LOGZ); });
+          shells[d.bug].g.add(shellBug.g); shellBug.g.position.set(0, 0, 0);
+          setTimeout(function () { shells[d.bug].liftTo = 1; }, 250); setTimeout(function () { shells[d.bug].liftTo = 0; }, 2300);
+          break;
+        case 'shellSwap':
+          shells.forEach(function (sh) { if (sh.slot === d.a || sh.slot === d.b) { var to = sh.slot === d.a ? d.b : d.a; sh.mv = { from: sh.slot, to: to, t0: now, dur: d.ms / 1000, side: sh.slot === d.a ? 1 : -1 }; sh.slot = to; } sh.liftTo = 0; });
+          break;
+        case 'shellReveal':
+          shells.forEach(function (sh) { sh.liftTo = 1; });
+          if (flowers[d.slot]) flowers[d.slot].lit = 1;
+          burst(new V3(SLOTX[d.slot], SHY + .7, LOGZ), JJ.KCOL[d.slot], 30, 2, 3, 1, 4);
+          break;
+        case 'bubbleReady': order.forEach(function (id) { var fb = frogs[id]; fb.bub.visible = (d || []).indexOf(id) >= 0; fb.bubR = fb.bubWant = 0; fb.bubFly = -9; fb.bub.material.opacity = .3; fb.bubS.material.opacity = 1; setMode(fb, 'idle'); setBadge(fb, ''); }); break;
+        case 'bubblePop':
+          if (f) { var bp = f.bub.getWorldPosition(new V3()); burst(bp, '#dff8ff', 60, 3.2, 2.5, 1, 3); burst(bp, '#ffb3f0', 24, 2.4, 2, .8, 3); f.bub.visible = false; f.bubR = f.bubWant = 0; setMode(f, 'dizzy'); }
+          break;
+        case 'bubbleDone': (d.safe || []).forEach(function (id) { if (frogs[id]) { frogs[id].bubFly = now; setMode(frogs[id], 'cheer'); } }); setTimeout(function () { order.forEach(function (id) { var fr = frogs[id]; if (fr && (fr.mode === 'cheer' || fr.mode === 'dizzy')) setMode(fr, 'idle'); }); }, 2200); break;
+        case 'glowReady': bigFly.visible = true; glowS.mode = 'hover'; glowS.flash = 0; order.forEach(function (id) { setMode(frogs[id], 'idle'); setBadge(frogs[id], ''); }); break;
+        case 'glowBlink': glowS.flash = 1; burst(bigFly.position.clone(), '#e6ff7a', 18, 1.6, 1, .8, 0); break;
+        case 'glowDark': glowS.mode = 'hide'; order.forEach(function (id) { setMode(frogs[id], 'think'); }); break;
+        case 'glowReveal':
+          glowS.mode = 'hover'; glowS.flash = 1;
+          order.forEach(function (id) { var fr = frogs[id], ms = d.res[id], i = d.order.indexOf(id); if (fr.mode === 'think') setMode(fr, 'idle'); setBadge(fr, ms != null ? (ms / 1000).toFixed(1) + 's' : '—', i === 0 ? '#ffd23f' : ms != null ? '#ffffff' : '#9aa8a0'); });
+          break;
+        case 'fruitWait': order.forEach(function (id) { if (frogs[id].mode === 'dizzy') setMode(frogs[id], 'idle'); }); break;
+        case 'fruitUp': {
+          var fi = d.c < 0 ? 4 : d.c;
+          fruitModels.forEach(function (m, i) { m.visible = i === fi; m.scale.setScalar(FSC[i]); });
+          fruitG.visible = true; fruitG.scale.setScalar(1.5); fruitG.rotation.y = 0; fruitG.position.set(FRUITP.x, -.8, FRUITP.z); fruitS.mode = 'rise'; fruitS.t0 = now; fruitS.c = d.c; fruitS.carry = null;
+          fruitGlow.material.color.set(d.c < 0 ? 0xff4040 : JJ.KCOL[d.c]);
+          burst(new V3(FRUITP.x, .2, FRUITP.z), '#bfefff', 40, 2.6, 5, 1, 9); ripple(FRUITP.x, FRUITP.z, 1.8);
+          break;
+        }
+        case 'fruitCatch': if (f) { f.tongueT = now; f.tongueTo = fruitG.position.clone(); fruitS.mode = 'caught'; fruitS.carry = f; fruitS.t0 = now; setTimeout(function () { hop(f, .9); setMode(f, 'cheer'); setTimeout(function () { if (f.mode === 'cheer') setMode(f, 'idle'); }, 1300); }, 450); } break;
+        case 'fruitGone': if (fruitS.mode === 'rise' || fruitS.mode === 'bob') { fruitS.mode = 'sink'; fruitS.t0 = now; } break;
+        case 'sting': if (f) { setMode(f, 'dizzy'); fruitS.puff = now; burst(fruitG.position.clone(), '#ff6060', 22, 2.2, 2, .7, 3); } break;
         case 'results':
           (d.win || []).forEach(function (id) { if (frogs[id]) { setMode(frogs[id], 'cheer'); } });
           (d.lose || []).forEach(function (id) { if (frogs[id]) setMode(frogs[id], 'sad'); });
@@ -498,6 +657,10 @@
           else if (gameKey === 'mem') { wantPos.set(Math.sin(t * .12) * .4, 3.3, 8.8); wantLook.set(0, 2.1, -7.5); }
           else if (gameKey === 'count') { wantPos.set(0, 4.6, 1.2); wantLook.set(0, 1.1, LOGZ); }
           else if (gameKey === 'fizz') { wantPos.set(Math.sin(t * .2) * .8, 3.9, 10.2); wantLook.set(0, 1.4, 2.6); }
+          else if (gameKey === 'shell') { wantPos.set(0, 4.3, 1.3); wantLook.set(0, .9, LOGZ); }
+          else if (gameKey === 'bubble') { wantPos.set(Math.sin(t * .2) * .6, 3.4, 9.8); wantLook.set(0, 1.5, 2.6); }
+          else if (gameKey === 'glow') { wantPos.set(Math.sin(t * .12) * .5, 3.6, 10.6); wantLook.set(0, 2, .4); }
+          else if (gameKey === 'fruit') { wantPos.set(0, 3, 12); wantLook.set(0, 1.91, 3); }
           break;
         case 'results': wantPos.set(Math.sin(t * .2) * 1.2, 3.7, 10.6); wantLook.set(0, 1.2, 2.5); break;
         case 'scores': wantPos.set(Math.sin(t * .25) * 2, 4.6, 13.4); break;
@@ -528,9 +691,10 @@
       else if (phase === 'play' && gameKey === 'snap') { f.want.copy(snapSpot(i)); f.wantYaw = Math.atan2(STUMP.x - f.want.x, STUMP.z - f.want.z); }
       else {
         f.want.copy(homeSpot(i, n));
-        var look = phase === 'play' && gameKey === 'mem' ? Math.PI : phase === 'play' && gameKey === 'count' ? Math.PI : 0;
+        var look = phase === 'play' && (gameKey === 'mem' || gameKey === 'count' || gameKey === 'shell') ? Math.PI : 0;
         f.wantYaw = look ? Math.PI + Math.atan2(f.want.x * .15, 1) : Math.atan2(camPos.x - f.want.x, camPos.z - f.want.z) * .6;
         if (phase === 'play' && gameKey === 'fizz' && pineS.holder && pine.visible) f.wantYaw = Math.atan2(pine.position.x - f.want.x, pine.position.z - f.want.z) * .7;
+        if (phase === 'play' && gameKey === 'fruit') f.wantYaw = Math.atan2(FRUITP.x - f.want.x, FRUITP.z - f.want.z);
       }
       var k = Math.min(1, dt * (f.mode === 'race' ? 6 : 3));
       f.pos.lerp(f.want, k);
@@ -554,7 +718,8 @@
       // arms: up when cheering, paddling in the race
       f.arms.forEach(function (a, s) { var sd = s ? 1 : -1; var wantZ = (f.mode === 'cheer' || f.mode === 'win') ? sd * (2.3 + Math.sin(t * 12 + s) * .3) : 0, wantX = f.mode === 'race' && g && g.st === 'go' ? Math.sin(t * 14 + s * 3.1) * 1.1 : 0; a.rotation.z += (wantZ - a.rotation.z) * Math.min(1, dt * 10); a.rotation.x += (wantX - a.rotation.x) * Math.min(1, dt * 10); });
       // eyes: blink, sleepy when away, half shut when sad
-      var b = (t + f.ph) % f.blink < .12, lid = b ? 1.2 : f.away ? .9 : sad ? 0 : f.mode === 'dizzy' ? -.3 : -1.5;
+      var b = (t + f.ph) % f.blink < .12, lid = b ? 1.2 : f.away ? .9 : f.mode === 'think' ? 1.1 : sad ? 0 : f.mode === 'dizzy' ? -.3 : -1.5;
+      if (f.mode === 'think') f.body.rotation.z = Math.sin(t * 1.6 + f.ph) * .05;
       f.lids.forEach(function (l) { l.rotation.x += (lid - l.rotation.x) * Math.min(1, dt * 18); });
       f.smile.visible = !sad; f.frown.visible = sad;
       f.stars.visible = f.mode === 'dizzy'; if (f.stars.visible) f.stars.rotation.y = t * 4;
@@ -562,14 +727,23 @@
       f.crown.rotation.y = f.mode === 'win' ? t * 1.5 : 0;
       // the tongue
       var tt = t - f.tongueT;
-      if (tt < .45 && flyS.carry === f) {
+      if (tt < .45 && f.tongueTo) {
         f.tongue.visible = true; f.tongue.updateWorldMatrix(true, false);
-        var from = f.tongue.getWorldPosition(tmp), d = from.distanceTo(STUMP), ext = tt < .12 ? tt / .12 : 1 - (tt - .12) / .33;
-        f.tongue.lookAt(STUMP); f.tongueRod.scale.z = d * ext; f.tongueTip.position.z = d * ext;
-        if (tt > .12) fly.position.copy(f.tongueTip.getWorldPosition(tmp2));
+        var from = f.tongue.getWorldPosition(tmp), d = from.distanceTo(f.tongueTo), ext = tt < .12 ? tt / .12 : 1 - (tt - .12) / .33;
+        f.tongue.lookAt(f.tongueTo); f.tongueRod.scale.z = d * ext; f.tongueTip.position.z = d * ext;
+        if (tt > .12) { var tip = f.tongueTip.getWorldPosition(tmp2); if (flyS.carry === f && flyS.mode === 'caught') fly.position.copy(tip); if (fruitS.carry === f && fruitS.mode === 'caught') fruitG.position.copy(tip); }
       } else f.tongue.visible = false;
       f.tag.material.opacity = f.away ? .5 : 1;
       var ts = Math.min(1, Math.max(.45, camPos.distanceTo(f.root.position) / 12)); f.tag.scale.set(1.9 * ts, .47 * ts, 1); f.tag.position.y = 1.25 + .3 * ts;
+      f.badge.scale.set(1.15 * ts, .43 * ts, 1); f.badge.position.y = f.tag.position.y + .44 * ts;
+      // the bubble: grows with taps, wobbles, floats off when banked
+      if (f.bub.visible) {
+        var fb = t - f.bubFly; f.bubR += (f.bubWant - f.bubR) * Math.min(1, dt * 8);
+        var br = Math.max(.001, f.bubR), wob = 1 + Math.sin(t * 7 + f.ph) * .035;
+        f.bub.scale.set(br * wob, br / wob, br * wob);
+        f.bub.position.set(0, .45 + br * .6 + (fb < 3 ? fb * fb * .9 : 0), .45 + br * .9);
+        if (fb < 3) { var bo = Math.max(0, 1 - fb / 2.6); f.bub.material.opacity = .3 * bo; f.bubS.material.opacity = bo; if (fb > 2.6) f.bub.visible = false; }
+      }
     }
     function animTango(t, dt) {
       var o = lipAt(dt); tango.open += (o - tango.open) * Math.min(1, dt * 25);
@@ -636,6 +810,45 @@
         fuse.material.opacity = .6 + .4 * Math.random(); fuse.scale.setScalar(.5 + Math.random() * .5);
         if (Math.random() < dt * 30) burst(tmp2.copy(pine.position).setY(pine.position.y + .9), '#ffcf5a', 1, .8, 1.5, .5, 2);
       }
+      // dusk for Glow Clock
+      var dw = phase === 'play' && gameKey === 'glow' ? 1 : 0;
+      if (Math.abs(dw - dusk) > .002) { dusk += (dw - dusk) * Math.min(1, dt * 1.3); if (Math.abs(dw - dusk) <= .002) dusk = dw; applyDusk(dusk); }
+      // coconut shells
+      if (shellG.visible) {
+        shells.forEach(function (sh) {
+          var x = SLOTX[sh.slot], y = SHY, z = LOGZ;
+          if (sh.mv) { var p = Math.min(1, (t - sh.mv.t0) / sh.mv.dur), e = ease(p); x = SLOTX[sh.mv.from] + (SLOTX[sh.mv.to] - SLOTX[sh.mv.from]) * e; z = LOGZ + sh.mv.side * Math.sin(p * Math.PI) * .95; y = SHY + Math.sin(p * Math.PI) * .2; if (p >= 1) sh.mv = null; }
+          sh.g.position.set(x, y, z);
+          sh.lift += (sh.liftTo - sh.lift) * Math.min(1, dt * 7);
+          sh.dome.position.y = sh.lift * .95; sh.dome.position.z = -sh.lift * .2; sh.dome.rotation.x = -sh.lift * .55;
+        });
+        shellBug.g.rotation.y = Math.sin(t * 3) * .5;
+      }
+      // the big firefly
+      if (bigFly.visible) {
+        glowS.flash = Math.max(0, glowS.flash - dt * 2.2);
+        bfWings.forEach(function (w, i) { w.rotation.z = (i ? 1 : -1) * Math.sin(t * 50) * .6; });
+        if (glowS.mode === 'hide') tmp.set(7, 5.5, -10); else tmp.set(Math.sin(t * .9) * .9, 2.8 + Math.sin(t * 1.7) * .2, -1.8 + Math.cos(t * .9) * .5);
+        bigFly.position.lerp(tmp, Math.min(1, dt * (glowS.mode === 'hide' ? 1.1 : 2.5)));
+        bigFly.rotation.y = Math.atan2(Math.cos(t * .9), -Math.sin(t * .9));
+        var lum = Math.min(1.4, (glowS.mode === 'hide' ? 0 : .3) + glowS.flash * 1.2);
+        bfTailM.emissiveIntensity = .15 + lum * 2; bfGlow.material.opacity = Math.min(1, .1 + lum * .8); bfGlow.scale.setScalar(2.4 + lum * 2.6);
+        bfLight.intensity = lum * 4; bfLight.position.copy(bigFly.position);
+      }
+      // fruit
+      if (fruitG.visible) {
+        var ftt = t - fruitS.t0;
+        fruitGlow.material.opacity = fruitS.mode === 'caught' ? 0 : .5 + .25 * Math.sin(t * 8);
+        if (fruitS.mode === 'rise') { var rp = Math.min(1, ftt / .35); fruitG.position.set(FRUITP.x, -.8 + (FRUITP.y + .8) * (1 - Math.pow(1 - rp, 3)), FRUITP.z); if (rp >= 1) fruitS.mode = 'bob'; }
+        else if (fruitS.mode === 'bob') fruitG.position.set(FRUITP.x, FRUITP.y + Math.sin(ftt * 4) * .08, FRUITP.z);
+        else if (fruitS.mode === 'sink') { var sk = Math.min(1, ftt / .5); fruitG.position.y = FRUITP.y - sk * sk * (FRUITP.y + 1.2); if (sk >= 1) { fruitG.visible = false; fruitS.mode = 'off'; burst(new V3(FRUITP.x, .2, FRUITP.z), '#bfefff', 25, 2, 3, .8, 8); ripple(FRUITP.x, FRUITP.z, 1.2); } }
+        else if (fruitS.mode === 'caught') { fruitG.scale.setScalar(Math.max(.25, 1.5 * (1 - ftt * 1.5))); if (ftt > .45) { fruitG.visible = false; fruitS.mode = 'off'; } }
+        if (fruitS.mode === 'caught') fruitG.rotation.y += dt * 6; else fruitG.rotation.y = Math.sin(t * 2.2) * .45;
+        var pf = t - fruitS.puff; fruitModels[4].scale.setScalar(FSC[4] * (1 + (pf < .6 ? Math.sin(pf / .6 * Math.PI) * .35 : 0) + Math.sin(t * 3) * .04));
+      }
+      var sh = fruitG.visible && fruitS.mode !== 'caught' ? Math.max(0, fruitG.position.y - .35) : 0;
+      spout.visible = sh > .05;
+      if (spout.visible) { spout.scale.set(1 + Math.sin(t * 11) * .06, sh, 1 + Math.cos(t * 9) * .06); spout.position.y = sh / 2; spoutT.offset.y = -t * 1.8; }
       // bugs
       for (var bi = 0; bi < bugs.length; bi++) {
         var b = bugs[bi], bt = t - b.at; if (bt < 0) continue;

@@ -2,7 +2,7 @@
 
 A party game for 2 to 4 frogs, played on a TV with phones as controllers.
 
-1. Open https://kylemackayross.github.io/jungle-jam/ on the TV browser and press **This is the TV**.
+1. Open https://kylemackayross.github.io/jungle-jam/ on the TV browser and press **Use this screen as the TV**.
 2. Everyone else scans the QR code (or goes to the same address and types the 4-letter room code) and picks a name.
 3. The first player to join is the captain and starts the show from their phone.
 

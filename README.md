@@ -6,13 +6,13 @@ A party game for 2 to 4 frogs, played on a TV with phones as controllers.
 2. Everyone else scans the QR code (or goes to the same address and types the 4-letter room code) and picks a name.
 3. The first player to join is the captain and starts the show from their phone.
 
-Tango the toucan hosts. Each round is one of five minigames, and the winner of each round earns a star:
+Tango the toucan hosts. Each game hands out stars by finishing place (4 for first, 3 for second, 2 for third):
 
 - **Fly Snatch**: wait for the fly to land, then flick your tongue. Too early and you're dizzy.
-- **Paddle Dash**: tap left, right, left, right to paddle your lily pad to the finish.
+- **Paddle Dash**: tap your big button as fast as you can to paddle your lily pad to the finish.
 - **Flower Power**: watch the flowers light up, then hop the same pattern. One wrong hop and you're in the water.
 - **Critter Count**: bugs parade along the log. Count the ones Tango asks about.
-- **Fizz Pop**: pass the shaking coconut along. Whoever is holding it when it pops gets soaked.
+- **Fizz Pop**: a fizzing pineapple lands on someone. Tap to throw it on. Whoever is holding it when it pops gets juiced.
 
 Most stars at the end wins the crown.
 

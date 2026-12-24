@@ -20,11 +20,19 @@ Tango the toucan hosts. Each game hands out stars by finishing place (4 for firs
 
 Most stars at the end wins the crown.
 
+## Sound and music
+
+Tango hosts in a big, booming announcer voice made with the browser's text-to-speech. Microsoft Edge's "Natural" voices sound best. If the TV's browser can't speak, Tango squawks along in toucan-speak and his words still show in his speech bubble.
+
+The music is original and is made live in the browser, so there are no audio files. There's a laid-back groove in the lobby, a busier one during the games, a tense one for Fizz Pop and a drum roll before the winner is crowned. Glow Clock has no beat at all, so nobody can count along to it.
+
+The **Music** and **Sound** buttons at the top right of the TV screen switch them off. The TV remembers the choice, and the Sound button turns red while sound is off.
+
 ## How it works
 
 It's a static site, so it runs on GitHub Pages with no server of its own. The TV runs the game and the phones send their button presses. They sync through the free public MQTT relay at `broker.hivemq.com`. Everything sent there is encrypted with a key made from the room code, so only people who know the code can read a room. The relay is a free test service with no uptime guarantee.
 
-The TV draws the lagoon in 3D and lowers the detail by itself if it runs slowly. If a TV can't draw 3D at all, the game falls back to a flat version. Tango's voice comes from the browser's text-to-speech; Microsoft Edge's "Natural" voices sound best.
+The TV draws the lagoon in 3D and lowers the detail by itself if it runs slowly. If a TV can't draw 3D at all, the game falls back to a flat version.
 
 To try several players on one computer, open extra tabs with `?as=2`, `?as=3` and so on at the end of the address.
 

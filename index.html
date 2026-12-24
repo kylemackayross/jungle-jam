@@ -102,7 +102,10 @@ body.three #world{display:block}
 .tvtop .sp{flex:1}
 .pill{background:rgba(5,25,15,.55);border-radius:2vw;padding:.5vw 1.2vw;font-weight:900;font-size:1.3vw;backdrop-filter:blur(4px)}
 .pill b{font:2.2vw var(--disp);color:var(--sun);letter-spacing:.2em;margin-left:.5vw}
-#mute{pointer-events:auto;border:0;color:#fff;cursor:pointer}
+#mute,#musicBtn{pointer-events:auto;border:0;color:#fff;cursor:pointer}
+#mute.off{background:#c62828;animation:offpulse 1.6s ease-in-out infinite}
+#musicBtn.dim{opacity:.6}
+@keyframes offpulse{50%{box-shadow:0 0 0 .5vw rgba(255,82,82,.35)}}
 .card{position:absolute;left:50%;top:13vh;transform:translateX(-50%);width:min(62vw,1100px);background:rgba(8,32,20,.78);border:.25vw solid rgba(255,255,255,.18);border-radius:2vw;padding:2vw 2.6vw;text-align:center;backdrop-filter:blur(6px);box-shadow:0 1vw 3vw rgba(0,0,0,.4);z-index:3}
 .card.slim{top:8vh}
 body.three .card{left:auto;right:2vw;transform:none;width:min(56vw,1000px)}
@@ -214,7 +217,7 @@ body:not(.three) #tango2d{display:block}
 
 <canvas id="world"></canvas>
 <div id="tv" hidden>
-  <div class="tvtop"><h1 class="logo">Jungle Jam</h1><div class="sp"></div><div class="pill">Room<b id="tvCode"></b></div><button class="pill" type="button" id="mute">Sound: on</button></div>
+  <div class="tvtop"><h1 class="logo">Jungle Jam</h1><div class="sp"></div><div class="pill">Room<b id="tvCode"></b></div><button class="pill" type="button" id="musicBtn">🎵 Music: on</button><button class="pill" type="button" id="mute">🔊 Sound: on</button></div>
   <div id="tango2d" aria-hidden="true">🦜</div>
   <div id="bubble" hidden></div>
   <div id="stage" class="card" hidden></div>
@@ -230,7 +233,8 @@ body:not(.three) #tango2d{display:block}
 <script src="vendor/qrcode.js"></script>
 <script src="js/relay.js?v=2"></script>
 <script src="js/common.js?v=2"></script>
-<script src="js/tv.js?v=2"></script>
+<script src="js/music.js?v=3"></script>
+<script src="js/tv.js?v=3"></script>
 <script src="js/pad.js?v=2"></script>
 </body>
 </html>

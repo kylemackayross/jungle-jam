@@ -9,22 +9,25 @@
 
   /* ---------- Tango's lines ---------- */
   var L = {
-    lobby: ['Welcome to the lagoon, party people! Scan the code on the screen to hop in.', 'Ribbit ribbit! That is frog for: grab your phone and join the game.',
-      'I am Tango the toucan, the biggest beak in show business. Join on your phone!', 'The water is lovely! Scan the code and grab a lily pad.'],
-    join: ['{n} hops onto a lily pad!', 'Splish splash, {n} has arrived!', 'Welcome, {n}! Looking very green tonight.', 'Make some noise for {n}! Well, a little croak will do.',
-      '{n} is in! Mind the crocodile. Kidding! There is no crocodile. Probably.'],
-    intro: [['Welcome, one and all, to Jungle Jam! The wildest party in the whole lagoon!'], ['I am your host, Tango the toucan. And tonight, our brave little frogs are {names}!'],
-      ['Win the minigames to collect golden stars. Most stars at the end is crowned king of the jungle. Let us jam!']],
+    lobby: ['Welcome to the lagoon, party people! Grab your phone, scan the code, and let\'s get this party hopping!', 'Is everybody ready to jam? Scan the code on the screen and jump right in!',
+      'It is me, Tango the toucan, the biggest beak in show business! Join on your phone!', 'The water is warm and the music is pumping! Scan the code and grab a lily pad!'],
+    join: ['{n} is in the house!', 'Make some noise for {n}!', 'Here comes {n}, looking fantastic tonight!', 'Splish splash, {n} has arrived!',
+      '{n} hops aboard! The party just got bigger!'],
+    intro: [['Ladies and gentlemen, froggies of all ages... welcome to Jungle Jam! The wildest party in the whole lagoon!'], ['I am your host, Tango the toucan! And tonight, our superstar frogs are... {names}!'],
+      ['Win the minigames to grab golden stars. Most stars at the end is crowned king of the jungle! Let\'s jam!']],
+    gameFirst: ['First up...', 'Let\'s kick things off with...'],
+    gameOpen: ['Next up...', 'Get ready for...', 'Oh, I love this one...', 'Here it comes...', 'Hold on to your lily pads, it is...'],
+    gameLast: ['Last game of the night...', 'One more game, and it is a big one...'],
     game: {
-      snap: 'Fly Snatch! When the fly lands on the stump, slam your big button. Press too early and you will get dizzy!',
-      race: 'Paddle Dash! Tap your big button as fast as you can to paddle across the lagoon. Warm up those thumbs!',
+      snap: 'Fly Snatch! When the fly lands on the stump, slam your big button! Press too early and you get dizzy!',
+      race: 'Paddle Dash! Tap your big button as fast as you can to paddle across the lagoon! Warm up those thumbs!',
       mem: 'Flower Power! Watch the flowers light up, then copy the pattern on your flower keys. One slip and it is splash time!',
       count: 'Critter Count! Count the bugs marching over the log, then pick the right number. No blinking!',
-      fizz: 'Fizz Pop! This pineapple is about to blow its top. If it lands on you, tap your big button to throw it on!',
+      fizz: 'Fizz Pop! This pineapple is about to blow its top! If it lands on you, tap your big button to throw it on!',
       shell: 'Shell Shuffle! Our ladybird hides under a coconut shell. Keep your eyes on her shell while I mix them up, then tap the colour it lands on!',
       bubble: 'Bubble Trouble! Tap your big button to blow your bubble bigger and bigger. Blow too much and POP! Only bubbles that survive score.',
       glow: 'Glow Clock! The firefly flashes for three seconds, then the lights go out. Keep counting in your head, and tap on the magic number!',
-      fruit: 'Fruit Frenzy! When a fruit pops up, tap the key of the same colour. Fastest frog gets the fruit. But never, ever touch the puffer fish!'
+      fruit: 'Fruit Frenzy! When a fruit pops up, tap the key of the same colour. Fastest frog gets the fruit! But never, ever touch the puffer fish!'
     },
     shellShow: ['Round {r}. Here is our ladybird. Watch her shell!', 'Round {r}. She is hiding under this one. Eyes on it!', 'Round {r}. Say hello to the ladybird, then keep your eye on her shell!'],
     shellMix: ['Shuffle shuffle!', 'Round and round she goes!', 'Mix it up!', 'Faster, faster!'],
@@ -55,13 +58,14 @@
     fizzStart: ['Round {r}. The pineapple is fizzing!', 'Here it comes, hot fruit!'],
     fizzPop: ['POP! {n} is covered in pineapple juice!', 'Kaboom! Sticky {n}!', 'Splat! {n} needs a bath.'],
     allTie: ['It is a dead heat! Everybody shares {game}!', 'Nobody could split you lot! {game} is a tie, stars all round!', 'A {n}-way tie! The jungle cannot choose!'],
-    winGame: ['{names} wins {game}!', 'The {game} champion is {names}!', '{game} goes to {names}! Ribbit-tastic!'],
-    tieGame: ['A tie at the top! {names} share {game}.'],
-    scores: ['{n} is leading the jungle with {s} stars!', 'Top of the tree right now: {n}, with {s} stars.'],
-    scoresTie: ['It is neck and neck! {names} are tied on {s} stars.'],
-    final: ['Drum roll please. The king of the jungle is {n}!', 'And our jungle champion is {n}! Take a bow!'],
-    finalTie: ['It is a tie! {names} share the jungle crown!'],
-    bye: ['That is all from the lagoon! I am Tango. Keep it wild!', 'Thanks for jamming with us! Same pond, next time!']
+    winGame: ['{names} wins {game}! Absolutely massive!', 'Unstoppable! {game} goes to {names}!', 'What a performance! {names} takes {game}!', 'The {game} champion is... {names}! Ribbit-tastic!'],
+    tieGame: ['A tie at the top! {names} share {game}!'],
+    scores: ['{n} is out in front with {s} stars! Can anybody catch them?', 'Top of the tree right now... {n}, with {s} stars! The pressure is on!'],
+    scoresTie: ['It is neck and neck! {names} are tied on {s} stars!'],
+    roll: ['Drum roll please...', 'Who will wear the crown...'],
+    final: ['And your king of the jungle is... {n}!', 'Your jungle champion is... {n}! Take a bow, superstar!'],
+    finalTie: ['Unbelievable... it is a tie! {names} share the jungle crown!'],
+    bye: ['That is all from the lagoon! I am Tango, and you have been incredible! Keep it wild!', 'What a night! Thanks for jamming, superstars. Same pond, next time!']
   };
   function fill(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
   function chance(p) { return Math.random() < p; }
@@ -123,41 +127,90 @@
       src.connect(bp); bp.connect(a.destination); src.start();
     }
   };
+  /* ---------- music ---------- */
+  var music = JJ.makeMusic ? JJ.makeMusic(audio) : null, musicOn = JJ.store.get('jj-music') !== '0', rolling = false;
+  function moodFor() {
+    if (!S || rolling) return null;
+    if (S.phase === 'lobby') return 'lobby';
+    if (S.phase === 'final') return 'final';
+    if (S.phase === 'play' && S.game) return S.game.key === 'glow' ? 'still' : S.game.key === 'fizz' ? 'tense' : 'play';
+    return 'show';
+  }
+  function soundSet() { if (music) music.enable(!muted && musicOn); }
+  JJ.music = music;
   // birds in the trees, now and then
   (function amb() { setTimeout(function () { if (S && !muted && JJ.active) sfx.chirp(); amb(); }, 2500 + Math.random() * 5000); })();
 
-  /* ---------- Tango's voice ---------- */
+  /* ---------- Tango's voice: a big, booming hype host ---------- */
   var voice = null;
   var MALE = /\b(male|daniel|david|george|guy|ryan|arthur|fred|james|thomas|mark|aaron|oliver|william|brian|eric|tom|andrew|christopher|davis|roger|steffan|connor|liam|tony|jason|alfie|elliot|ethan|noah)\b/i;
   var FEM = /female|zira|hazel|susan|samantha|karen|moira|tessa|serena|libby|sonia|maisie|natasha|aria|jenny|michelle|kate|fiona|victoria|allison|ava|emma|olivia/i;
+  var HYPE = ['guy', 'davis', 'christopher', 'andrew', 'brian', 'roger', 'eric', 'tony', 'jason', 'steffan'];   // deep, punchy announcer voices, best first
   function natural(v) { return v && /natural|neural|online|premium|enhanced/i.test(v.name); }
   function pickVoice() {
     var vs = window.speechSynthesis ? speechSynthesis.getVoices() : [], en = vs.filter(function (v) { return /^en/i.test(v.lang); });
-    function rank(v) { var s = 0; if (natural(v)) s += 50; if (/google/i.test(v.name)) s += 20; if (/GB|AU|NZ|IE|ZA/i.test(v.lang)) s += 8; if (MALE.test(v.name) && !/female/i.test(v.name)) s += 30; if (FEM.test(v.name)) s -= 20; return s; }
+    function rank(v) {
+      var s = 0, n = v.name.toLowerCase();
+      if (natural(v)) s += 50; if (/google/.test(n)) s += 10;
+      if (MALE.test(n) && !/female/.test(n)) s += 30; if (FEM.test(n)) s -= 40;
+      HYPE.forEach(function (h, i) { if (new RegExp('\\b' + h + '\\b').test(n)) s += 20 - i; });
+      return s;
+    }
     voice = en.sort(function (a, b) { return rank(b) - rank(a); })[0] || null;
   }
   if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  // Some TV browsers can't speak. Then Tango squawks along in toucan-speak while his words show in the bubble.
+  var canTTS = !!(window.speechSynthesis && window.SpeechSynthesisUtterance), ttsFails = 0, bootAt = Date.now(), sayGen = 0, curU = null;
+  // after two silent lines in a row Tango squawks instead, but every sixth line tries the real voice again
+  function ttsReady() { return canTTS && (ttsFails < 2 || sayGen % 6 === 0) && (voice || Date.now() - bootAt < 5000 || speechSynthesis.getVoices().length > 0); }
+  function babble(text, rate) {
+    var t = 0, cps = 14 * rate, re = /([A-Za-z0-9'’]+)([^A-Za-z0-9'’]*)/g, m, base = 330 + Math.random() * 40;
+    while ((m = re.exec(text)) && t < 12) {
+      var sy = Math.max(1, Math.min(4, (m[1].match(/[aeiouy]+/gi) || ['a']).length)), dur = Math.max(.13, m[1].length / cps), sd = dur / sy, loud = /!/.test(m[2]);
+      for (var k = 0; k < sy; k++) { var f = base * (loud ? 1.25 : 1) * (.85 + Math.random() * .35); tone(f, sd * .8, 'square', .03, t + k * sd, f * (1.1 + Math.random() * .3)); }
+      t += dur + .035 + (/[.!?…]/.test(m[2]) ? .4 : /[,;:—–-]/.test(m[2]) ? .2 : 0);
+    }
+  }
+  // Tango's delivery: lines that end in "!" come out bigger and faster, and "..." gets a dramatic pause
+  function chunks(text) { return (text.match(/[^.!?…]+(?:[.!?…]+|$)/g) || [text]).map(function (x) { return x.trim(); }).filter(Boolean); }
   function say(text) {
     $('bubble').textContent = text; $('bubble').hidden = false;
+    var gen = ++sayGen;
+    if (music) music.duck(true);
     return new Promise(function (res) {
-      var est = Math.min(9000, 900 + text.length * 60), done = false, minEnd = Date.now() + Math.min(5500, 700 + text.length * 40), rate = 1.08, sk;
+      var est = Math.min(9000, 900 + text.length * 60), done = false, minEnd = Date.now() + Math.min(5500, 700 + text.length * 40), sk;
       function fin() {
         if (done) return;
         var w = minEnd - Date.now();
         if (w > 60 && !skipNow) { if (W) W.hush(); setTimeout(fin, w); minEnd = 0; return; }
-        done = true; if (W) W.hush(); clearInterval(sk); res();
+        done = true; if (W) W.hush(); clearInterval(sk); if (music && gen === sayGen) music.duck(false); res();
       }
       sk = setInterval(function () { if (skipNow && (!S || S.phase !== 'play')) { skipNow = false; minEnd = 0; try { speechSynthesis.cancel(); } catch (e) {} fin(); } }, 100);
-      if (W) W.speak(text, rate);
-      if (!muted && voice && window.SpeechSynthesisUtterance) {
-        try {
-          speechSynthesis.cancel();
-          var u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = rate; u.pitch = natural(voice) ? 1.18 : 1.35;
-          u.onstart = function () { if (W) W.speak(text, rate); };
+      if (W) W.speak(text, 1.06);
+      if (muted) { setTimeout(fin, est); return; }
+      if (!ttsReady()) { babble(text, 1.06); setTimeout(fin, est); return; }
+      try {
+        speechSynthesis.cancel();
+        var parts = chunks(text), k = 0, started = false;
+        var next = function () {
+          if (done || gen !== sayGen) return;
+          if (k >= parts.length) { fin(); return; }
+          var p = parts[k++], hype = /!$/.test(p), ask = /\?$/.test(p), dots = /(\.\.\.|…)$/.test(p);
+          var u = curU = new SpeechSynthesisUtterance(p);   // kept in a variable: Chrome can drop the end event of an utterance nothing refers to
+          if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
+          u.rate = hype ? 1.12 : ask ? 1.06 : dots ? .95 : 1.02;
+          u.pitch = (natural(voice) ? .9 : .78) + (hype ? .1 : ask ? .07 : 0);
+          u.onstart = function () { started = true; ttsFails = 0; if (W) W.speak(p, u.rate); };
           u.onboundary = function (e) { if (W && e.name !== 'sentence') W.boundary(e.charIndex); };
-          u.onend = fin; u.onerror = fin; speechSynthesis.speak(u); setTimeout(fin, est + 5000);
-        } catch (e) { setTimeout(fin, est); }
-      } else setTimeout(fin, est);
+          u.onend = function () { if (W) W.hush(); setTimeout(next, dots ? 420 : 40); };
+          u.onerror = function (e) { if (e && e.error && !/interrupted|canceled/.test(e.error)) ttsFails++; fin(); };
+          speechSynthesis.speak(u);
+        };
+        next();
+        // a browser that says it can talk but never starts counts as a failure too
+        setTimeout(function () { if (!started && !done && gen === sayGen) ttsFails++; }, 3500);
+        setTimeout(fin, est + 6000);
+      } catch (e) { setTimeout(fin, est); }
     });
   }
   async function talk(lines, o) {
@@ -340,7 +393,7 @@
     var info = JJ.GAMES[key];
     S.game = { key: key, name: info.name, icon: info.icon, how: info.how, i: i, of: of }; S.g = null; S.results = null; S.place = null;
     S.phase = 'title'; pub(); sfx.whoosh();
-    await chk(talk(L.game[key]));
+    await chk(talk(pick(i === 1 ? L.gameFirst : i === of ? L.gameLast : L.gameOpen) + ' ' + L.game[key]));
     await chk(sleep(1800));
     G = { ids: active() };
     S.phase = 'play'; pub();
@@ -359,6 +412,8 @@
   }
   async function finale() {
     var r = standings(), best = S.players[r[0]].stars, wins = r.filter(function (id) { return S.players[id].stars === best; });
+    rolling = true; render(); if (music && !muted) music.roll(2.8);
+    say(pick(L.roll)); await sleep(2850); rolling = false;
     S.phase = 'final'; S.winner = wins; S.game = null; pub(); sfx.fanfare(); sfx.applause(5); ev('final', wins);
     await talk(wins.length > 1 ? pick(L.finalTie) : pick(L.final), { n: nm(wins[0]), names: names(wins) });
     await sleep(1200);
@@ -596,7 +651,9 @@
   function render() {
     if (!S) return;
     $('tvCode').textContent = code;
-    $('mute').textContent = muted ? 'Sound: off' : 'Sound: on';
+    $('mute').textContent = muted ? '🔇 Sound: off' : '🔊 Sound: on'; $('mute').classList.toggle('off', muted);
+    $('musicBtn').textContent = musicOn ? '🎵 Music: on' : '🎵 Music: off'; $('musicBtn').classList.toggle('dim', !musicOn); $('musicBtn').hidden = muted;
+    if (music) music.mood(moodFor());
     renderStage(); renderHud(); renderChips();
     if (W) try { W.update(S); } catch (e) { console.error(e); }
   }
@@ -749,7 +806,8 @@
       newRoom();
     }
   });
-  $('mute').addEventListener('click', function () { muted = !muted; JJ.store.set('jj-muted', muted ? '1' : '0'); if (muted) try { speechSynthesis.cancel(); } catch (e) {} audio(); render(); });
+  $('mute').addEventListener('click', function () { muted = !muted; JJ.store.set('jj-muted', muted ? '1' : '0'); if (muted) try { speechSynthesis.cancel(); } catch (e) {} audio(); soundSet(); render(); });
+  $('musicBtn').addEventListener('click', function () { musicOn = !musicOn; JJ.store.set('jj-music', musicOn ? '1' : '0'); audio(); soundSet(); render(); });
   document.addEventListener('keydown', function (e) {
     if (!S || $('tv').hidden) return;
     if ((e.key === 'ArrowRight' || e.key === 'n' || e.key === 'MediaTrackNext') && running) skipNow = true;
@@ -773,7 +831,8 @@
       S.phase = 'lobby'; S.game = null; S.g = null; S.results = null; S.place = null; S.winner = null;
       Object.keys(S.players).forEach(function (id) { S.players[id].stars = 0; seen[id] = Date.now(); });
     } else { code = newRoomCode(); S = fresh(); }
-    connect(); pub(); say(pick(L.lobby));
+    connect(); soundSet(); pub(); say(pick(L.lobby));
+    if (muted) JJ.toast('Sound is off on this TV. Press 🔇 Sound at the top right (or the M key) to hear Tango and the music.');
     setInterval(checkAway, 2000);
     load3D();
   };
